@@ -12,8 +12,8 @@
     "serve": "docusaurus serve",
     "write-translations": "docusaurus write-translations",
     "write-heading-ids": "docusaurus write-heading-ids",
-    "check": "pnpx oxlint@latest",
-    "fix": "pnpx oxlint@latest --fix",
+    "check": "oxlint --deny-warnings",
+    "fix": "oxlint --fix",
     "fmt": "oxfmt",
     "fmt:check": "oxfmt --check"
   },
