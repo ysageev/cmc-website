@@ -26,8 +26,8 @@
     "@fortawesome/react-fontawesome": "^3.5.0",
     "@mdx-js/react": "^3.1.1",
     "clsx": "^2.1.1",
-    "dotenv": "^18.0.9",
-    "framer-motion": "^14.10.1",
+    "dotenv": "^18.0.10",
+    "framer-motion": "^15.0.2",
     "prism-react-renderer": "^2.4.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
@@ -39,8 +39,8 @@
   "devDependencies": {
     "@docusaurus/module-type-aliases": "3.10.2",
     "@docusaurus/types": "3.10.2",
-    "oxfmt": "^0.77.0",
-    "oxlint": "^1.92.0"
+    "oxfmt": "^0.82.0",
+    "oxlint": "^1.97.0"
   },
   "browserslist": {
     "production": [
@@ -57,5 +57,5 @@
   "engines": {
     "node": ">=18.0"
   },
-  "packageManager": "pnpm@12.18.0"
+  "packageManager": "pnpm@12.29.0"
 }
