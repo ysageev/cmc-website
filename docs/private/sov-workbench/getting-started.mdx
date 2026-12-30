@@ -1,0 +1,203 @@
+---
+sidebar_position: 1
+title: Getting Started
+toc_min_heading_level: 2
+toc_max_heading_level: 3
+---
+
+![StructDB Consultant Quick-Start Guide: SOV & AIA G703 Progress Workbench](./tutorial-images/tutorial-header.png)
+
+## Introduction
+
+The **SOV & AIA G703 Progress Workbench** lets you bring a contractor's Schedule of Values (Pay App **G703 Continuation Sheet**) straight into StructDB from either **Excel (`.xlsx` / `.xlsm`)** or **PDF**—without keying row-by-row through `/dataentry`, re-checking arithmetic by hand, or chasing `prob.aia` errors after the fact.
+
+![Four-step SOV Workbench workflow: Intake, Extract & Check, Review Flagged Rows, Apply & Export](./tutorial-images/workflow-overview.png)
+
+### What You Can Stop Doing
+
+| Manual Task | How the Workbench Handles It |
+| :--- | :--- |
+| **Row-by-row keying in `/dataentry`** | Reads every line item (`Columns A–J`) directly from the contractor's Excel workbook or multi-page PDF. |
+| **Manual arithmetic checking** | Verifies horizontal row math (`D + E + F = G`, `C − G = I`) and vertical column totals automatically and flags contractor errors. |
+| **Hunting down prior holdbacks** | Spots lines where last visit's Consultant `%` differed from the Contractor `%` and offers one-click resolution options. |
+| **Re-typing baseline SOVs on SV #1** | Auto-detects empty projects, classifies `ItemType` and `RSDivision`, and creates the baseline SOV + SV #1 percents together. |
+| **Manual `0%` backfill for new Change Orders** | Automatically inserts `0%` rows for prior visits (`SV 1 .. N−1`) on commit so `prob.aia` stays clean. |
+| **Clicking "Add AIA percents with previous values"** | Omitted active items automatically carry forward last visit's percentages, and already-completed `100%` lines stay dormant. |
+
+---
+
+## 1. Launching the Workbench
+
+Open your project's **Hard Costs → AIA** tab and click the **purple sparkles** icon in the toolbar (`[1]`).
+
+![AIA toolbar with the purple sparkles button highlighted](./tutorial-images/01-aia-toolbar-annotated.png)
+
+* **`[1]` Receive G703 Progress / Convert to Excel:** Opens the Workbench modal. Nothing is written to the database until you click **Apply** at the very end.
+
+---
+
+## 2. Step 1 — Intake & Configuration
+
+When the modal opens, confirm the project context and pick your G703 source file.
+
+![Annotated Phase 1 Intake screen](./tutorial-images/02-intake-annotated.png)
+
+* **`[1]` Target Site Visit:** Pick the Site Visit you are entering progress for. *(If the selected visit is already published, a red warning banner alerts you before proceeding.)*
+* **`[2]` Detected Mode:** Switches automatically based on what is already in StructDB:
+  * **Baseline SOV Initialization (`0` base items):** Creates the initial Schedule of Values and SV #1 percents from scratch.
+  * **Monthly SV Progress Update:** Normal monthly draw against an existing Schedule of Values.
+  * **Re-Import / Update SV Progress:** The selected Site Visit already has rows; unchanged lines are marked `SAME` so you only review changes.
+* **`[3]` Percent Basis:** Choose how `%` is computed from the G703 dollars:
+  * **Total Completed & Stored (`Col G / C`)** *(default — matches printed Column H)*
+  * **Work in Place (`(Col D + E) / C`)** *(excludes Stored Materials in Column F)*
+  * *You can switch this again inside the Workbench without re-running extraction.*
+* **`[4]` AI Model Preset:** Used only for **PDF** sources. Disabled automatically for Excel files because `.xlsx` workbooks parse deterministically in under a second with zero AI cost.
+* **`[5]` Upload Contractor G703 (PDF or Excel `.xlsx`):** Drag and drop or click to browse. Excel uploads show a green **"Deterministic Excel Fast-Path active"** banner.
+* **`[6]` Or Pick an Ingested Project Document:** Choose a Pay App or G703 PDF already filed in the project's **Documents** tab.
+* **`[7]` Consultant Directives *(Optional)*:** Give plain-English instructions for tricky PDFs—for example: *"Pages 4–7 are the GC G703; ignore subcontractor backup on pages 8–34."*
+* **`[8]` Extract & Reconcile G703:** Starts extraction. For Excel files, the Workbench opens almost immediately; for multi-page PDFs, a live console shows progress through page isolation, tabular extraction, math audit, and database alignment.
+
+:::tip[Resuming or Discarding Saved Work]
+
+Your edits auto-save in your browser **per Project + Site Visit**. If you close the modal (or click **Source / Intake**) and come back, a green **Resume Draft** banner appears at the top of Intake.
+
+- **Resume Draft** restores your rows, edits, locks, and directives.
+- **Discard** clears *only* that local browser draft for the selected Site Visit—it never touches the database or your source files.
+- Successful **Apply** clears the draft automatically.
+
+:::
+
+---
+
+## 3. Step 2 — Baseline Setup (SV #1)
+
+When a project has **0 existing rows** in `dbo.AIABaseItems`, the Workbench switches into **Baseline SOV Initialization** mode automatically.
+
+![SV #1 Baseline SOV Initialization showing auto-classified NEW+ rows](./tutorial-images/02b-sv1-baseline-annotated.png)
+
+* **`[1]` Summary Cards:** `BASE SOV (DB)` starts at `$0.00`, `G703 MATH` confirms `100% Valid`, and `COMPLETED & STORED` shows your SV #1 draw total.
+* **`[2]` All Lines Queued as `NEW+`:** Every row from the G703 is staged to create a baseline SOV entry and its SV #1 percent row in one save. Click any editable cell to adjust item numbers, descriptions, values, or percentages.
+* **`[3]` Auto-Classification:** `ItemType` and `RSDivision` are pre-filled automatically. Review and change any dropdowns before applying.
+* **`[4]` Apply 20 Rows:** Creates the full Schedule of Values and SV #1 percents in a single transaction.
+
+---
+
+## 4. Step 3 — Touring the Reconciliation Workbench
+
+For monthly updates (SV #2 and later), the Workbench highlights only the lines that need your attention.
+
+![Full SV #3 Workbench overview with numbered zones](./tutorial-images/04-sv3-overview-annotated.png)
+
+* **`[1]` Top Summary Strip:** Live totals for DB Base SOV, G703 Base SOV, Net Base Delta (turns green with **Balanced GMP reallocation** when internal line shifts net to `$0.00`), Change Orders, Completed & Stored, **G703 Math** (`100% Valid` vs. red `Discrepancies`), open/resolved counts, and auto-compressed numbering shifts.
+* **`[2]` Header Actions:**
+  * **Percent Basis dropdown:** Flip between `Col G / C` and Work in Place instantaneously.
+  * **Verified Excel (`.xlsx`):** Download a 3-tab workbook with live formulas (`AIA G703 (Live Formulas)`, `StructDB Reconciliation`, `AIA Import Template`).
+  * **Refine Directives:** Re-run extraction with new instructions while **preserving every row you already locked**.
+  * **Source / Intake:** Return to the Intake screen.
+* **`[3]` Item Numbering Shift Banner:** Appears when the contractor inserts a row mid-schedule and shifts subsequent item numbers (e.g., `12 rows shifted by +1`). Choose **Keep DB Numbers** *(default — inserts new lines using fractional numbers like `5.1`)* or **Renumber DB to G703**.
+* **`[4]` Filter Pills:** Start on **Needs Attention** to skip clean and completed lines. When viewing **Needs Attention**, edited rows stay in place with a green `✓` instead of jumping away from your cursor; use **Hide Resolved** when you want to sweep them out of view.
+* **`[5]` Editable Reconciliation Grid:** Click any cell in **Sched Val (Col C)**, **New Contr. %**, **New Cons. %**, or **Complete?** to override directly like Excel. Editing a row automatically locks it (`✓`) so **Refine Directives** will not overwrite your change.
+* **`[6]` Row Details & Pre-Flight Validation:** Shows the side-by-side Database vs. G703 Columns A–J comparison, why the row is flagged, one-click resolution options, manual pairing/split/rollup tools, and the live `prob.aia` pre-flight check. *(For PDF sources, **Show Source PDF** appears in the header—hidden automatically for Excel files.)*
+* **`[7]` Status Footer & Apply Button:** Summarizes how many rows will be written vs. skipped, or lists how many blocking pre-flight errors must be fixed before **Apply** unlocks.
+
+---
+
+## 5. Status Badge Reference
+
+| Badge | Color | Meaning | What to Do |
+| :--- | :--- | :--- | :--- |
+| **`OK`** | Green | Clean match on item number, description, and scheduled value. | No action needed. |
+| **`DONE`** | Gray | Already `100%` complete on a prior visit with no value change. | Automatically skipped so redundant `100%` rows are never written. |
+| **`SAME`** | Gray | Re-imported row matches the percent already stored for this Site Visit. | No action needed unless overriding. |
+| **`HOLD`** | Amber | Prior visit had a **Consultant Holdback** (`ConsultantsEstimate ≠ PercentComplete`). | Pick one of the 3 Holdback Quick Resolution options (or enter a custom `%`). |
+| **`GMP$`** | Blue | G703 Scheduled Value (Col C) differs from StructDB `ScheduledValue`. | Review default update (preserves `GMSchedValue` baseline) or stage in `NewScheduledValue`. |
+| **`CONT`** | Blue | Project tracks Contingency on the project header (`ContractorCMContingency_FromAIA`). | Leave DB line at `$0.00` to avoid double-counting. |
+| **`REGR`** | Red | Proposed Consultant `%` is **lower** than last visit's Consultant `%`. | Confirm this is intentional; otherwise adjust `New Cons. %` upward. |
+| **`DRFT`** | Teal | Matched line whose wording drifted on the G703 (shown below DB text). | Keep curated DB wording *(default)* or check *"Update database description"*. |
+| **`CO+`** | Purple | New Change Order detected that is not yet in StructDB. | Verify `ItemType`, `RSDivision`, `CO Source`, `Execution Status`, and `Consultant Approved`. |
+| **`NEW+`** | Purple | New base Schedule of Values line (or heavily renamed line). | Confirm `ItemType` / `RSDivision`, **or** re-link / roll up into an existing DB row. |
+| **`CARY`** | Gray | Existing active DB item missing from the G703 PDF/Excel. | Automatically carries forward last visit's `%`—or use **Re-link** if the contractor renamed it. |
+| **`MATH!`** | Red | Contractor's row arithmetic does not balance (`D + E + F ≠ G` or `C − G ≠ I`). | Check the Side-by-Side table and Source PDF; flag to the contractor if the PDF itself is wrong. |
+| **`MAT`** | Indigo | Row reports **Materials Presently Stored** (`Col F > $0.00`). | Cross-check against Stored Materials, or toggle Percent Basis if needed. |
+
+---
+
+## 6. Common Real-World Scenarios
+
+### Prior Consultant Holdbacks (`HOLD`)
+
+When last visit's Consultant `%` was lower than the Contractor `%`, the Workbench flags the row **`HOLD`** instead of silently wiping out your adjustment.
+
+![Row Details focused on a HOLD row with Quick Resolution options](./tutorial-images/05-sv3-holdback-annotated.png)
+
+* **`[1]` Why This Row Is Flagged:** Shows last visit's exact variance (e.g., `Contractor 40.00% vs Consultant 25.00%, delta -15.00%`).
+* **`[2]` Holdback Quick Resolution:** Pick one option in a single click:
+  * **Maintain Prior Holdback Delta:** Carries the `-15%` hold forward (`55% − 15% = 40%`).
+  * **Accept Contractor % (Release Holdback):** Matches the contractor's `55%`.
+  * **Freeze at Prior SV Consultant %:** Keeps the line at `25%`.
+  * *If you type your own `%` directly in the grid, a **Custom Manual Edit** radio button appears while keeping these 3 presets available as one-click undo.*
+* **`[3]` Retainage Release:** Available on any item whose retainage has not yet been released in StructDB.
+
+---
+
+### Balanced GMP Reallocations (`GMP$`)
+
+When a GC moves dollars between two base lines (for example, `−$35,000` from Concrete into `+$35,000` on Structural Steel), the total base contract sum stays unchanged.
+
+![SV #2 Balanced GMP reallocation with checkbox highlighted](./tutorial-images/03-sv2-gmp-annotated.png)
+
+* **`[1]` Net Base Delta (`$0.00`):** Automatically detects and labels **Balanced GMP reallocation**.
+* **`[2]` Flagged Pair (`GMP$`):** Both shifted lines appear together in the grid.
+* **`[3]` Update vs. Stage Choice:**
+  * **Unchecked *(default)*:** Updates `dbo.AIABaseItems.ScheduledValue` to match the G703 while **automatically preserving the original baseline in `GMSchedValue`** for Budget Variance reporting.
+  * **Checked:** Keeps `dbo.AIABaseItems.ScheduledValue` unchanged and stages the contractor's new amount in `dbo.AIAPercents.NewScheduledValue` for review.
+
+---
+
+### Retainage Release Suggestions
+
+When an item hits **`100%` complete** with **`$0.00` retainage in Column J** on a project that otherwise holds retainage, **Row Details** flags the suggestion automatically.
+
+![Retainage Release suggestion highlighted inside Row Details](./tutorial-images/03b-sv2-retainage-annotated.png)
+
+* **`[1]` Retainage Release:** Check the box to set `RetainageReleased = 1` on `dbo.AIABaseItems` during the same save.
+
+---
+
+### New Change Orders (`CO+`), Manual Pairing & Pre-Flight Validation
+
+New Change Orders and unmatched lines require `ItemType` and `RSDivision` before saving.
+
+![Row Details showing manual pairing, Change Order metadata, and blocking Pre-Flight errors](./tutorial-images/06-sv3-co-preflight-annotated.png)
+
+* **`[1]` Manual Pairing & Rollup (for mispaired or split contractor lines):**
+  * **Re-link to DB Item (1:1):** Use when the contractor renamed a line so drastically it showed up as `NEW+` while the real DB item sits in `CARY`.
+  * **Roll up into DB Item (N:1 dollar-weighted):** Use when the contractor broke one StructDB line into two (e.g., *Plumbing `$500k @ 60%`* + *HVAC `$700k @ 40%`*). Combines the dollars (`$580k / $1.2M = 48.33%`) instead of falsely averaging percentages (`50%`) and marks the extra line `IGNORE`.
+  * **Split Base Item (1:N):** If you *want* StructDB to split that line permanently going forward, pick the DB row and change **Row Action** to **Split base item**. Add fractional siblings (`13.1`, `13.2`), and prior visit history (`SV 1..N−1`) copies onto them automatically on commit.
+* **`[2]` New Change Order Metadata:** Review **Suggested Item #**, **Description**, **Item Type**, **RS Division**, **CO Source**, **Execution Status**, **CO Site Visit #**, and **Consultant Approved**. *(New COs automatically receive `0%` history rows for `SV 1..N−1` when applied.)*
+* **`[3]` Pre-Flight AIA Validation (`prob.aia`):**
+  * **Red blocking errors** (such as missing `ItemType`/`RSDivision`, `ItemComplete` checked under `100%`, duplicate DB item targets, or missing split siblings) keep **Apply** disabled until resolved.
+  * **Amber warnings** (such as a `Combined` CO that will need `COItemization` breakdown, or a Consultant `%` regression) alert you without blocking commit.
+
+---
+
+## 7. Verifying Against the Source PDF
+
+When working from a **PDF**, click **Show Source PDF** in the **Row Details** header (or **View source page N** on any row) to slide open the original continuation sheet right inside the modal.
+
+![Source G703 PDF slide-over viewer open beside the live grid](./tutorial-images/08-sv3-pdf-drawer-annotated.png)
+
+* **`[1]` Live Grid Remains Visible:** Reference row numbers and badges while checking the PDF.
+* **`[2]` Focused Continuation Page:** Opens directly to the row's source page at fit-to-width with the thumbnail sidebar collapsed automatically.
+* **`[3]` Open in Tab / Close:** Click **Open in Tab** to move the PDF onto a second monitor, or **Close** (or click the same row's **Hide source page N** button) to dismiss the drawer.
+
+---
+
+## 8. Applying & Exporting Verified Excel
+
+1. Once **Pre-Flight** shows **No blocking errors**, review the footer summary (e.g., `24 row(s) will be written to SV #3 (3 skipped / dormant)`).
+2. *(Optional)* Click **Verified Excel (`.xlsx`)** in the header to download a 3-tab workbook containing:
+   * **`AIA G703 (Live Formulas)`** — exact continuation sheet with live `SUM`, `%`, and `Balance` formulas compared against the PDF's stated totals.
+   * **`StructDB Reconciliation`** — side-by-side DB vs. G703 mapping and audit warnings.
+   * **`AIA Import Template`** — drop-in 24-column import sheet.
+3. Click **Apply N Rows**. All creates, updates, splits, renumbering, `0%` prior-visit backfills, and `ItemComplete` flags commit together in a single transaction, and the project's **AIA Errors** pane refreshes automatically with the live post-commit `prob.aia` result.
