@@ -28,7 +28,7 @@ The **SOV & AIA G703 Progress Workbench** lets you bring a contractor's Schedule
 
 ## 1. Launching the Workbench
 
-Open your project's **Hard Costs → AIA** tab and click the **purple sparkles** icon in the toolbar (`[1]`).
+Open your project's **Hard Costs -> AIA** tab and click the **purple sparkles** icon in the toolbar (`[1]`).
 
 ![AIA toolbar with the purple sparkles button highlighted](./tutorial-images/01-aia-toolbar-annotated.png)
 
@@ -61,7 +61,7 @@ When the modal opens, confirm the project context and pick your G703 source file
 
 Your edits auto-save in your browser **per Project + Site Visit**. If you close the modal (or click **Source / Intake**) and come back, a green **Resume Draft** banner appears at the top of Intake.
 
-- **Resume Draft** restores your rows, edits, locks, and directives.
+- **Resume Draft** restores your rows, edits, review status, and directives.
 - **Discard** clears *only* that local browser draft for the selected Site Visit—it never touches the database or your source files.
 - Successful **Apply** clears the draft automatically.
 
@@ -76,7 +76,7 @@ When a project has **0 existing rows** in `dbo.AIABaseItems`, the Workbench swit
 ![SV #1 Baseline SOV Initialization showing auto-classified NEW+ rows](./tutorial-images/02b-sv1-baseline-annotated.png)
 
 * **`[1]` Summary Cards:** `BASE SOV (DB)` starts at `$0.00`, `G703 MATH` confirms `100% Valid`, and `COMPLETED & STORED` shows your SV #1 draw total.
-* **`[2]` All Lines Queued as `NEW+`:** Every row from the G703 is staged to create a baseline SOV entry and its SV #1 percent row in one save. Click any editable cell to adjust item numbers, descriptions, values, or percentages.
+* **`[2]` All Lines Queued as `NEW+`:** Every row from the G703 is staged to create a baseline SOV entry and its SV #1 percent row in one save. Select any row to review or adjust its values and classification in **Row Details**.
 * **`[3]` Auto-Classification:** `ItemType` and `RSDivision` are pre-filled automatically. Review and change any dropdowns before applying.
 * **`[4]` Apply 20 Rows:** Creates the full Schedule of Values and SV #1 percents in a single transaction.
 
@@ -92,12 +92,12 @@ For monthly updates (SV #2 and later), the Workbench highlights only the lines t
 * **`[2]` Header Actions:**
   * **Percent Basis dropdown:** Flip between `Col G / C` and Work in Place instantaneously.
   * **Verified Excel (`.xlsx`):** Download a 3-tab workbook with live formulas (`AIA G703 (Live Formulas)`, `StructDB Reconciliation`, `AIA Import Template`).
-  * **Refine Directives:** Re-run extraction with new instructions while **preserving every row you already locked**.
+  * **Refine Directives:** Re-run extraction with new instructions while **preserving every row you already edited or marked Resolved**.
   * **Source / Intake:** Return to the Intake screen.
 * **`[3]` Item Numbering Shift Banner:** Appears when the contractor inserts a row mid-schedule and shifts subsequent item numbers (e.g., `12 rows shifted by +1`). Choose **Keep DB Numbers** *(default — inserts new lines using fractional numbers like `5.1`)* or **Renumber DB to G703**.
-* **`[4]` Filter Pills:** Start on **Needs Attention** to skip clean and completed lines. When viewing **Needs Attention**, edited rows stay in place with a green `✓` instead of jumping away from your cursor; use **Hide Resolved** when you want to sweep them out of view.
-* **`[5]` Editable Reconciliation Grid:** Click any cell in **Sched Val (Col C)**, **New Contr. %**, **New Cons. %**, or **Complete?** to override directly like Excel. Editing a row automatically locks it (`✓`) so **Refine Directives** will not overwrite your change.
-* **`[6]` Row Details & Pre-Flight Validation:** Shows the side-by-side Database vs. G703 Columns A–J comparison, why the row is flagged, one-click resolution options, manual pairing/split/rollup tools, and the live `prob.aia` pre-flight check. *(For PDF sources, **Show Source PDF** appears in the header—hidden automatically for Excel files.)*
+* **`[4]` Filter Pills:** Start on **Needs Attention** to skip clean and completed lines. When viewing **Needs Attention**, resolved rows stay visible with a green checkmark until you click **Hide Resolved**.
+* **`[5]` Read-Only Reconciliation Grid:** Click or arrow through rows safely without accidental edits. All editing happens inside **Row Details** on the right, so every change stays next to the Side-by-Side comparison, warnings, and **Row Action**.
+* **`[6]` Row Details & Pre-Flight Validation:** Edit values, pick **Row Action**, manage **Review Status** (`Resolved` / `Reopen` / `Revert`), compare Database vs. G703 Columns A–J, use one-click resolution options, manual pairing/split/rollup tools, and watch live `prob.aia` pre-flight validation. *(For PDF sources, **Show Source PDF** appears in the header—hidden automatically for Excel files.)*
 * **`[7]` Status Footer & Apply Button:** Summarizes how many rows will be written vs. skipped, or lists how many blocking pre-flight errors must be fixed before **Apply** unlocks.
 
 ---
@@ -109,16 +109,20 @@ For monthly updates (SV #2 and later), the Workbench highlights only the lines t
 | **`OK`** | Green | Clean match on item number, description, and scheduled value. | No action needed. |
 | **`DONE`** | Gray | Already `100%` complete on a prior visit with no value change. | Automatically skipped so redundant `100%` rows are never written. |
 | **`SAME`** | Gray | Re-imported row matches the percent already stored for this Site Visit. | No action needed unless overriding. |
-| **`HOLD`** | Amber | Prior visit had a **Consultant Holdback** (`ConsultantsEstimate ≠ PercentComplete`). | Pick one of the 3 Holdback Quick Resolution options (or enter a custom `%`). |
+| **`HOLD`** | Amber | Prior visit had a **Consultant Holdback** (`ConsultantsEstimate != PercentComplete`). | Pick one of the 3 Holdback Quick Resolution options (or enter a custom `%`). |
 | **`GMP$`** | Blue | G703 Scheduled Value (Col C) differs from StructDB `ScheduledValue`. | Review default update (preserves `GMSchedValue` baseline) or stage in `NewScheduledValue`. |
 | **`CONT`** | Blue | Project tracks Contingency on the project header (`ContractorCMContingency_FromAIA`). | Leave DB line at `$0.00` to avoid double-counting. |
 | **`REGR`** | Red | Proposed Consultant `%` is **lower** than last visit's Consultant `%`. | Confirm this is intentional; otherwise adjust `New Cons. %` upward. |
 | **`DRFT`** | Teal | Matched line whose wording drifted on the G703 (shown below DB text). | Keep curated DB wording *(default)* or check *"Update database description"*. |
 | **`CO+`** | Purple | New Change Order detected that is not yet in StructDB. | Verify `ItemType`, `RSDivision`, `CO Source`, `Execution Status`, and `Consultant Approved`. |
 | **`NEW+`** | Purple | New base Schedule of Values line (or heavily renamed line). | Confirm `ItemType` / `RSDivision`, **or** re-link / roll up into an existing DB row. |
-| **`CARY`** | Gray | Existing active DB item missing from the G703 PDF/Excel. | Automatically carries forward last visit's `%`—or use **Re-link** if the contractor renamed it. |
-| **`MATH!`** | Red | Contractor's row arithmetic does not balance (`D + E + F ≠ G` or `C − G ≠ I`). | Check the Side-by-Side table and Source PDF; flag to the contractor if the PDF itself is wrong. |
+| **`CARY`** | Amber | Existing active DB item **not found** on the G703 PDF/Excel (often a renamed line or an internal Balancer). | Verify it wasn't renamed (`NEW+` -> **Re-link**) and check any balancer adjustments; otherwise carries forward last visit's `%`. |
+| **`MATH!`** | Red | Contractor's row arithmetic does not balance (`D + E + F != G` or `C - G != I`). | Check the Side-by-Side table and Source PDF; flag to the contractor if the PDF itself is wrong. |
 | **`MAT`** | Indigo | Row reports **Materials Presently Stored** (`Col F > $0.00`). | Cross-check against Stored Materials, or toggle Percent Basis if needed. |
+
+**Inline Row Modifiers (grid badge & Row Details):**
+* **Dot (`•`) + blue `EDITED` pill:** You changed at least one field on this row, so your draft edits are protected on re-extract — **but the row is NOT yet marked resolved** and still counts as open in **Needs Attention**.
+* **Green pill with check + `RESOLVED` pill:** The row is truly reviewed and cleared (with zero blocking Pre-Flight errors).
 
 ---
 
@@ -131,18 +135,18 @@ When last visit's Consultant `%` was lower than the Contractor `%`, the Workbenc
 ![Row Details focused on a HOLD row with Quick Resolution options](./tutorial-images/05-sv3-holdback-annotated.png)
 
 * **`[1]` Why This Row Is Flagged:** Shows last visit's exact variance (e.g., `Contractor 40.00% vs Consultant 25.00%, delta -15.00%`).
-* **`[2]` Holdback Quick Resolution:** Pick one option in a single click:
-  * **Maintain Prior Holdback Delta:** Carries the `-15%` hold forward (`55% − 15% = 40%`).
+* **`[2]` Holdback Quick Resolution:** Pick one option in a single click (on a `HOLD`-only row with no other issues or blocking errors, this automatically marks the row **`Resolved`** to save time):
+  * **Maintain Prior Holdback Delta:** Carries the `-15%` hold forward (`55% - 15% = 40%`).
   * **Accept Contractor % (Release Holdback):** Matches the contractor's `55%`.
   * **Freeze at Prior SV Consultant %:** Keeps the line at `25%`.
-  * *If you type your own `%` directly in the grid, a **Custom Manual Edit** radio button appears while keeping these 3 presets available as one-click undo.*
+  * *If you type your own `%` inside **Edit Row Values**, a **Custom Manual Edit** radio button appears while keeping these 3 presets available as one-click undo.*
 * **`[3]` Retainage Release:** Available on any item whose retainage has not yet been released in StructDB.
 
 ---
 
 ### Balanced GMP Reallocations (`GMP$`)
 
-When a GC moves dollars between two base lines (for example, `−$35,000` from Concrete into `+$35,000` on Structural Steel), the total base contract sum stays unchanged.
+When a GC moves dollars between two base lines (for example, `-$35,000` from Concrete into `+$35,000` on Structural Steel), the total base contract sum stays unchanged.
 
 ![SV #2 Balanced GMP reallocation with checkbox highlighted](./tutorial-images/03-sv2-gmp-annotated.png)
 
@@ -173,10 +177,10 @@ New Change Orders and unmatched lines require `ItemType` and `RSDivision` before
 * **`[1]` Manual Pairing & Rollup (for mispaired or split contractor lines):**
   * **Re-link to DB Item (1:1):** Use when the contractor renamed a line so drastically it showed up as `NEW+` while the real DB item sits in `CARY`.
   * **Roll up into DB Item (N:1 dollar-weighted):** Use when the contractor broke one StructDB line into two (e.g., *Plumbing `$500k @ 60%`* + *HVAC `$700k @ 40%`*). Combines the dollars (`$580k / $1.2M = 48.33%`) instead of falsely averaging percentages (`50%`) and marks the extra line `IGNORE`.
-  * **Split Base Item (1:N):** If you *want* StructDB to split that line permanently going forward, pick the DB row and change **Row Action** to **Split base item**. Add fractional siblings (`13.1`, `13.2`), and prior visit history (`SV 1..N−1`) copies onto them automatically on commit.
-* **`[2]` New Change Order Metadata:** Review **Suggested Item #**, **Description**, **Item Type**, **RS Division**, **CO Source**, **Execution Status**, **CO Site Visit #**, and **Consultant Approved**. *(New COs automatically receive `0%` history rows for `SV 1..N−1` when applied.)*
+  * **Split Base Item (1:N):** If you *want* StructDB to split that line permanently going forward, pick the DB row and change **Row Action** to **Split base item**. Add fractional siblings (`13.1`, `13.2`), and prior visit history (`SV 1..N-1`) copies onto them automatically on commit.
+* **`[2]` New Change Order Metadata:** Review **Suggested Item #**, **Description**, **Item Type**, **RS Division**, **CO Source**, **Execution Status**, **CO Site Visit #**, and **Consultant Approved**. *(New COs automatically receive `0%` history rows for `SV 1..N-1` when applied.)*
 * **`[3]` Pre-Flight AIA Validation (`prob.aia`):**
-  * **Red blocking errors** (such as missing `ItemType`/`RSDivision`, `ItemComplete` checked under `100%`, duplicate DB item targets, or missing split siblings) keep **Apply** disabled until resolved.
+  * **Red blocking errors** (such as missing `ItemType`/`RSDivision`, `ItemComplete` checked under `100%`, duplicate DB item targets, or missing split siblings) keep both **`Resolved`** (for that row) and **`Apply`** disabled until fixed.
   * **Amber warnings** (such as a `Combined` CO that will need `COItemization` breakdown, or a Consultant `%` regression) alert you without blocking commit.
 
 ---
@@ -201,3 +205,57 @@ When working from a **PDF**, click **Show Source PDF** in the **Row Details** he
    * **`StructDB Reconciliation`** — side-by-side DB vs. G703 mapping and audit warnings.
    * **`AIA Import Template`** — drop-in 24-column import sheet.
 3. Click **Apply N Rows**. All creates, updates, splits, renumbering, `0%` prior-visit backfills, and `ItemComplete` flags commit together in a single transaction, and the project's **AIA Errors** pane refreshes automatically with the live post-commit `prob.aia` result.
+
+---
+
+## 9. Frequently Asked Questions (FAQ)
+
+### What is the difference between `EDITED` and `RESOLVED`?
+
+The Workbench separates **draft edits** from **finished review**:
+
+* **`EDITED` (blue pill, dot `•` on grid badge):** You changed one or more fields on this row in **Row Details**, and those changes are protected if you click **Refine Directives** or switch **Percent Basis**. The row **keeps its original warning color** (for example, red `MATH!` or amber `HOLD`) and **stays open in Needs Attention** so an unrelated tweak like *Mark Retainage Released* never falsely clears a real issue.
+* **`RESOLVED` (green pill with checkmark):** You are genuinely finished reviewing this row. It decrements **Needs Attention**, turns green in the grid, and clears out when you click **Hide Resolved**.
+* **Multi-edit friendly:** Neither `EDITED` nor `RESOLVED` prevents further edits — keep editing fields in any order inside **Row Details**.
+* **Preserving edits:** Any row marked `EDITED` *or* `RESOLVED` is preserved during **Refine Directives** / **Percent Basis** re-extraction.
+
+---
+
+### How do the `Resolved`, `Reopen`, and `Revert` buttons work?
+
+You will find them under **Row Details -> Action & Review Status -> Review Status**:
+
+* **`Resolved`:** Explicitly marks the row finished. It is **disabled (grayed out)** whenever that row has a blocking **Pre-Flight** error (like missing `ItemType` / `RSDivision` or `ItemComplete` checked under `100%`). Once you fix the blocking error, **`Resolved`** unlocks — and if you introduce a blocking error later, `RESOLVED` clears automatically. *(On a `HOLD`-only row with no other issues or errors, clicking one of the 3 **Holdback Quick Resolution** radio buttons automatically marks it `RESOLVED` to save clicks.)*
+* **`Reopen`:** Moves a `RESOLVED` row back into **Needs Attention** **without discarding your edits** (your changes stay intact as `EDITED`).
+* **`Revert`:** Discards all edits on the row, restores the server's original proposal, and returns it to open. *(Also, manually undoing an edit back to the original proposal—like checking and then unchecking **Mark Retainage Released**—automatically clears `EDITED`.)*
+
+---
+
+### Why is `Scheduled Value (Col C)` disabled when `Row Action` is `Upsert percent`?
+
+To prevent accidental Scheduled Value changes, **Row Action** controls whether `Scheduled Value (Col C)` is editable:
+
+* **`Upsert percent` *(default)*:** Updates percentages (and optional flags like **Retainage Release** or **Update DB Description**) without changing `dbo.AIABaseItems.ScheduledValue`.
+* **`Update scheduled value + percent`:** Enables editing **`Scheduled Value (Col C)`** (and preserves the original baseline in `GMSchedValue` automatically). Secondary fields like `New Contr. %`, `New Cons. %`, **Mark Item Complete**, **Retainage Release**, and **Update DB Description** all apply together in the same save.
+
+---
+
+### What is `CARY`? If it wasn't on the G703, why isn't it `NEW+` or `OK`?
+
+`CARY` (*Carry Forward*) is the **opposite** of `NEW+`—it is an **existing, still-incomplete database item that did not appear on the contractor's G703** for this Site Visit:
+
+* **`NEW+` / `CO+`** = On the G703, **not** in StructDB yet.
+* **`CARY`** = Already in StructDB, **not** found on the G703.
+
+It is flagged in **amber** inside **Needs Attention** rather than marked `OK` because both common causes deserve a quick look:
+
+1. **Heavily renamed contractor line:** If the GC renamed an item so drastically that automatic matching didn't recognize it, you'll usually see a matching **`NEW+`** row elsewhere in the grid. Select that `NEW+` row and use **Re-link to DB Item (1:1)** to reconnect them instead of creating a duplicate.
+2. **Internal consultant line (e.g., a `Balancer` or soft-cost row):** Lines you added internally won't appear on the contractor's G703. Leaving `CARY` as-is carries forward last visit's `%` automatically so `prob.aia` stays happy—or you can override its value/percent directly if rebalancing is needed.
+
+*(Items already marked `ItemComplete = 1` or at `100% / 100%` are skipped silently and never show up as `CARY`.)*
+
+---
+
+### Does a green `RESOLVED` badge mean it's already saved to StructDB?
+
+**No.** Nothing writes to SQL Server until you click **`Apply N Rows`** at the bottom right of the Workbench modal. Until then, everything lives as a local browser draft.
