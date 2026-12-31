@@ -81,7 +81,7 @@ When a project has **0 existing rows** in `dbo.AIABaseItems`, the Workbench swit
 
 * **`[1]` Summary Cards:** `BASE SOV (DB)` starts at `$0.00`, `G703 MATH` confirms `100% Valid`, and `COMPLETED & STORED` shows your SV #1 draw total.
 * **`[2]` All Lines Queued as `NEW+`:** Every row from the G703 is staged to create a baseline SOV entry and its SV #1 percent row in one save. Select any row to review or adjust its values and classification in **Row Details**.
-* **`[3]` Auto-Classification & Building Recommendations:** `ItemType` and `RSDivision` are pre-filled automatically. On phased projects (`ProjectBuildings` present), **`Building`** is also recommended from G703 section headers or descriptions (skipping non-building `ItemType`s like `General Conditions`, `Sitework`, and `Permits and Fees`). Review and adjust any dropdowns before applying.
+* **`[3]` Auto-Classification & Building Recommendations:** `ItemType` and `RSDivision` are pre-filled automatically on both Excel and PDF imports. On phased projects (`ProjectBuildings` present), **`Building`** is also recommended from G703 section headers or descriptions (skipping non-building `ItemType`s like `General Conditions`, `Sitework`, and `Permits and Fees`). Review and adjust any dropdowns before applying.
 * **`[4]` Apply 20 Rows:** Creates the full Schedule of Values and its initial Site Visit percents in a single transaction.
 
 ---
@@ -114,10 +114,10 @@ For monthly updates (SV #2 and later), the Workbench highlights only the lines t
 | **`HOLD`** | Amber | Prior visit had a **Consultant Holdback** (`ConsultantsEstimate != PercentComplete`). | Pick one of the 3 Holdback Quick Resolution options (or enter a custom `%`). |
 | **`GMP$`** | Blue | G703 Scheduled Value (Col C) differs from StructDB `ScheduledValue`. | Review default update (preserves `GMSchedValue` baseline) or stage in `NewScheduledValue`. |
 | **`CONT`** | Blue | Project tracks Contingency on the project header (`ContractorCMContingency_FromAIA`). | Leave DB line at `$0.00` to avoid double-counting. |
-| **`DRFT`** | Teal | Matched line whose wording drifted on the G703 (shown below DB text). | Keep curated DB wording *(default)* or check *"Update database description"*. |
-| **`CO+`** | Purple | New Change Order detected that is not yet in StructDB. | Verify `ItemType`, `RSDivision`, `CO Source`, `Execution Status`, and `Consultant Approved`. |
-| **`NEW+`** | Purple | New base Schedule of Values line (or heavily renamed line). | Confirm `ItemType` / `RSDivision`, **or** re-link / roll up into an existing DB row. |
-| **`CARY`** | Amber | Existing active DB item **not found** on the G703 PDF/Excel (often a renamed line or an internal Balancer). | Verify it wasn't renamed (`NEW+` -> **Re-link**) and check any balancer adjustments; otherwise carries forward last visit's `%`. |
+| **`DRFT`** | Teal | Matched line whose wording drifted on the G703 (or a legacy CO matched by exact dollar with a differing CO #). | Keep curated DB wording *(default)*, check *"Update database description"*, or confirm the legacy CO match and click **Resolved**. |
+| **`CO+`** | Purple | New Change Order detected that is not yet in StructDB. | Verify `ItemType`, `RSDivision`, `Building` (if phased), `CO Source`, `Execution Status`, and `Consultant Approved`. |
+| **`NEW+`** | Purple | New base Schedule of Values line (or heavily renamed line). | Confirm `ItemType` / `RSDivision` / `Building`, **or** match it from the corresponding `CARY` row. |
+| **`CARY`** | Amber | Existing active DB item **not found** on the G703 PDF/Excel (often a renamed/split line or an internal Balancer). | Use **Match G703 Rows** in Row Details to **Link**, **Combine**, or **Split** unmatched G703 lines; otherwise carries forward last visit's `%`. |
 | **`MATH!`** | Red | Contractor's row arithmetic does not balance (`D + E + F != G` or `C - G != I`). | Check the Side-by-Side table and Source PDF; flag to the contractor if the PDF itself is wrong. |
 | **`MAT`** | Indigo | Row reports **Materials Presently Stored** (`Col F > $0.00`). | Cross-check against Stored Materials, or toggle Percent Basis if needed. |
 | **`IGNORED`** | Gray | Row will **not** be written to StructDB (auto-set on `$0.00` section sub-headers, or set manually with **Ignore**). | No action needed. Click **Restore** in **Row Details** if it is a real SOV line item. |
@@ -153,5 +153,5 @@ When working from a **PDF**, click **Show Source PDF** in the **Row Details** he
 
 ## Next Steps
 
-* **[Real-World Scenarios](./real-world-scenarios)** — Walkthroughs for `HOLD` holdbacks, balanced `GMP$` reallocations, retainage releases, new `CO+` items, `$0.00` section sub-headers (`IGNORED`), generic-labeled legacy COs (`DRFT`), and lower `%` adjustments.
-* **[FAQ](./faq)** — Quick answers on `EDITED` vs. `RESOLVED`, `Ignore` / `Restore`, `CARY`, `Refine Directives`, and shared StructDB drafts.
+* **[Real-World Scenarios](./real-world-scenarios)** — Walkthroughs for `HOLD` holdbacks, balanced `GMP$` reallocations, phased projects & building linking, retainage releases, `Match G703 Rows` (`CARY` link/combine/split), new `CO+` items & Pre-Flight validation, `$0.00` section sub-headers (`IGNORED`), contractor math errors (`MATH!`), legacy COs (`DRFT`), and lower `%` adjustments.
+* **[FAQ](./faq)** — Quick answers on `EDITED` vs. `RESOLVED`, `Ignore` / `Restore`, `CARY`, building recommendations, switching to phased mid-project, `Percent Basis`, `Refine Directives`, and shared StructDB drafts.

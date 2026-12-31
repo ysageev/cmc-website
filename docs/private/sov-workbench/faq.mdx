@@ -50,7 +50,7 @@ To prevent accidental Scheduled Value changes, **Row Action** controls whether `
 
 It is flagged in **amber** inside **Needs Attention** rather than marked `OK` because both common causes deserve a quick look:
 
-1. **Heavily renamed contractor line:** If the GC renamed an item so drastically that automatic matching didn't recognize it, you'll usually see a matching **`NEW+`** row elsewhere in the grid. Select that `NEW+` row and use **Re-link to DB Item (1:1)** to reconnect them instead of creating a duplicate.
+1. **Heavily renamed, combined, or split contractor line:** Click the **`CARY`** row and use the one-box **`Match G703 Rows`** checklist in **Row Details** to **Link** (1 row), **Combine** (2+ rows, dollar-weighted `%`), or **Split** (2+ rows, zero re-typing) straight from the unmatched G703 lines. *(You can still start from a `NEW+` row using **Re-link to DB Item (1:1)** in the lower dropdowns.)*
 2. **Internal consultant line (e.g., a `Balancer` or soft-cost row):** Lines you added internally won't appear on the contractor's G703. Leaving `CARY` as-is carries forward last visit's `%` automatically so `prob.aia` stays happy—or you can override its value/percent directly if rebalancing is needed.
 
 **Does leaving a `CARY` row add its Scheduled Value a second time?** No—it is already in `dbo.AIABaseItems`. `CARY` only writes the current visit's `%` row into `dbo.AIAPercents` carrying forward last visit's percentages. *(On a real pay app, though, an unexpected `CARY` warns you that the contractor may have dropped a line from their G703.)*
@@ -103,15 +103,48 @@ To prevent accidentally importing progress onto the wrong Site Visit. The dropdo
 
 ---
 
+## Why is `Percent Basis` no longer on the Intake screen?
+
+`Percent Basis` does not affect Excel parsing or AI PDF extraction—the extractor always reads the raw dollar columns (`C–J`). It now lives directly in the **Workbench DataGrid header** next to the percentages it calculates, so you can toggle instantaneously between `Total Completed & Stored (Col G / C)` and `Work in Place ((Col D + E) / C)` without re-extracting.
+
+---
+
+## Can I import just the baseline SOV on SV #1 without initial Site Visit percents?
+
+**No.** On a project with `0` rows in `dbo.AIABaseItems`, **Baseline SOV Initialization** always creates both the base items and their initial **SV #1** percent rows in a single transaction so `prob.aia` stays aligned.
+
+---
+
 ## Why is Intake blocked with a message that buildings are required?
 
 Projects marked as phased (**`Projects.ShellComplete = 1`**, Multiple Buildings/TIs) require at least one row in **`dbo.ProjectBuildings`** before importing an SOV. Create the buildings under **Hard Costs -> Buildings** and reopen Intake.
 
 ---
 
+## How does the Workbench recommend Buildings (and why did a row stay blank)?
+
+On phased projects (both **Excel** and **PDF**), the Workbench matches each row's G703 section header (or description prefix/phrase) against **`dbo.ProjectBuildings`**—handling patterns like `BUILDING A` / `Bldg A` -> `262-256 Lakefront Bldg A` and `COMMONS` -> `Garage & Commons`. A row stays blank intentionally when:
+
+* **Non-building `ItemType`:** `General Conditions`, `Sitework`, `Soft Costs`, `Permits and Fees`, `Bonding`, `Insurance`, `Overhead and Profit`, and `Contingency` are never auto-assigned (you can still pick one manually in **Building Assignment**).
+* **Ambiguous match:** If multiple buildings match equally well (or none clearly match), the Workbench abstains rather than guessing wrong.
+
+---
+
+## What happens if I switch to phased (`ShellComplete = 1`) mid-project — and can I assign Buildings to existing rows?
+
+Turn on **`ShellComplete = 1`** and create the project's **`dbo.ProjectBuildings`** first (Intake hard-stops until at least one exists). Existing `dbo.AIABaseItems` stay unassigned (`BuildingId = NULL`) until you update them: changing **`Building Assignment`** on any existing matched row updates both `BuildingId` and `IsBuilding` in `dbo.AIABaseItems` when you click **Apply**. New `NEW+` and `CO+` rows receive automatic building recommendations right away.
+
+---
+
 ## If I split a line that has a Building assigned, do the split items keep the Building?
 
-**Yes.** Split siblings inherit the parent row's `BuildingId` (and `IsBuilding = 1`)—including if you changed the parent's **Building Assignment** in the same Workbench session before clicking **Apply**. When splitting via **`Match G703 Rows`**, each sibling takes the matched G703 row's recommended building (falling back to the parent's building).
+**Yes.** Manual `Split base item` siblings inherit the parent row's `BuildingId` (and `IsBuilding = 1`)—including if you changed the parent's **Building Assignment** in the same Workbench session before clicking **Apply**. When splitting via **`Match G703 Rows`**, each sibling takes the matched G703 row's recommended building first, falling back to the parent's `BuildingId` (including in-session parent edits).
+
+---
+
+## How does `Refine Directives` keep my edits when line numbers shift?
+
+Every row you mark **`EDITED`** or **`RESOLVED`** is locked and re-matched on re-extract using a content fingerprint (preferring stable DB identity when matched, and normalized text/values when unmatched)—so shifting line positions on a revised extraction won't lose or swap your edits, while explicit exclusions in your directives still apply.
 
 ---
 

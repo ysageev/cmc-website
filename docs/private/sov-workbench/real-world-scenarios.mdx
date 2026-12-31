@@ -46,9 +46,10 @@ When a GC moves dollars between base lines (for example, `-$35,000` from Concret
 On multi-building or TI projects (`Projects.ShellComplete = 1`), the Workbench enforces building readiness and links rows automatically during baseline setup and monthly updates:
 
 * **Intake hard stop:** If `ShellComplete = 1` and zero `dbo.ProjectBuildings` rows exist, Intake displays a red blocking banner and refuses to import until buildings are created in **Hard Costs -> Buildings**.
-* **Automatic recommendations:** When `ProjectBuildings` exist, the Workbench recommends a **`Building`** from each row's G703 section header (or description prefix/phrase), matching real patterns like `BUILDING A` / `Bldg A` -> `262-256 Lakefront Bldg A` and `COMMONS` -> `Garage & Commons` while abstaining on ambiguous names. Non-building `ItemType`s (`General Conditions`, `Sitework`, `Soft Costs`, `Permits and Fees`, `Bonding`, `Insurance`, `Overhead and Profit`, `Contingency`) stay blank unless manually assigned.
-* **Where to verify or change it:** Check the **`BLDG`** column in the grid, the blue **`Building`** badge at the top of **Row Details**, and the clearable **`Building Assignment`** dropdown directly beneath **Action & Review Status**.
-* **Splits inherit automatically:** When splitting a phased item, new sibling rows inherit the parent's `BuildingId`—including if you changed the parent's building in the same Workbench session before applying.
+* **Automatic recommendations (Excel & PDF):** When `ProjectBuildings` exist, the Workbench runs the same building matcher on both Excel and PDF imports—matching each row's G703 section header (or description prefix/phrase) against real patterns like `BUILDING A` / `Bldg A` -> `262-256 Lakefront Bldg A` and `COMMONS` -> `Garage & Commons`, while abstaining on ambiguous names. Non-building `ItemType`s (`General Conditions`, `Sitework`, `Soft Costs`, `Permits and Fees`, `Bonding`, `Insurance`, `Overhead and Profit`, `Contingency`) stay blank unless manually assigned.
+* **Where to verify or change it:** Check the **`BLDG`** column in the grid, the blue **`Building`** badge at the top of **Row Details**, and the clearable **`Building Assignment`** dropdown directly beneath **Action & Review Status** *(see the SV #1 baseline screenshot in [Getting Started](./getting-started#3-step-2--baseline-setup-sv-1) and the CO screenshot below)*.
+* **Switching to phased mid-project:** If you turn on `ShellComplete = 1` on an active project, Intake hard-stops until `ProjectBuildings` exist. Existing `AIABaseItems` stay unassigned (`BuildingId = NULL`) until you assign them—changing **`Building Assignment`** on a matched row updates `dbo.AIABaseItems.BuildingId` and `IsBuilding` when you click **Apply**—while new `NEW+` / `CO+` rows receive automatic recommendations.
+* **Splits inherit automatically:** When splitting manually with `Split base item`, new sibling rows inherit the parent's `BuildingId` (including in-session parent building edits). When splitting via **`Match G703 Rows`**, each sibling uses the matched G703 row's recommended building first, falling back to the parent's building (including in-session parent edits).
 
 ---
 
@@ -62,24 +63,29 @@ When an item hits **`100%` complete** with **`$0.00` retainage in Column J** on 
 
 ---
 
-## New Change Orders (`CO+`), Manual Pairing & Pre-Flight Validation
+## Splitting, Combining & Re-Linking Rows (`Match G703 Rows`)
 
-New Change Orders and unmatched lines require `ItemType` and `RSDivision` before saving.
+When a contractor renames, combines, or splits an existing line, start directly from the amber **`CARY`** row in the grid instead of jumping between rows.
 
 ![One-box Match G703 Rows checklist on a CARY item with Combine and Split buttons](./tutorial-images/06-sv3-match-g703-rows-annotated.png)
 
-* **`[1]` Unmatched G703 Checklist:** Shows raw G703 `#`, description, `$`, and `%` (e.g., `#14A` and `#14B`).
-* **`[2]` One-Click Actions:** Combine into `#13` with live dollar-weighted `%` preview (`48.33%`) or split `#13` into 2 rows with zero re-typing.
+* **`[1]` Unmatched G703 Checklist:** Click the `CARY` row (e.g., **`#13 Plumbing & HVAC Systems`**). **Row Details** lists unmatched G703 lines with raw `#`, description, `$`, and `%` (e.g., `#14A Plumbing Rough-In ($500k @ 60%)` and `#14B HVAC Equipment ($700k @ 40%)`).
+* **`[2]` One-Click Actions:**
+  * **Check 1 row -> `Link to #N`:** Reconnects a drastically renamed line (`NEW+`) straight onto the DB row in one click.
+  * **Check 2+ rows -> `Combine into #N (48.33%)`:** Dollar-weighted N:1 rollup (`$580k / $1.2M = 48.33%`) in one click, auto-ignoring extras.
+  * **Check 2+ rows -> `Split #N into 2 rows`:** Auto-populates parent `#13` (`$500k @ 60%`) and sibling `#13.1` (`HVAC Equipment & Ductwork`, `$700k @ 40%`) with **zero re-typing**, copying `ItemType` / `RSDivision` from the matched G703 row (falling back to the parent), taking the matched G703 row's recommended building (falling back to the parent's `BuildingId`, including in-session parent edits), and auto-ignoring the source `NEW+` rows. Prior visit history (`SV 1..N-1`) copies onto `#13.1` automatically on commit.
+  * *(The lower **Manual Pairing & Rollup** dropdowns also remain available when starting from a `NEW+` row, and `Split base item` is selectable directly on `CARY` rows.)*
+* **Truly omitted `CARY` rows (no matching G703 line):** Leaving a `CARY` row untouched does **not** add its Scheduled Value a second time—it only inserts the current SV row in `dbo.AIAPercents` carrying forward last visit's `%`. On a real pay app, treat an unexpected `CARY` as a warning that the contractor may have accidentally dropped a line from the G703 (or verify it is an internal consultant/balancer line).
+
+---
+
+## New Change Orders (`CO+`) & Pre-Flight Validation
+
+New Change Orders and unmatched lines require `ItemType` and `RSDivision` before saving.
 
 ![Row Details showing disabled Resolved button, Building recommendation, and New Change Order Metadata](./tutorial-images/07-sv3-co-preflight-annotated.png)
 
-* **`[1]` One-Box `Match G703 Rows` (fastest path on `CARY` rows):**
-  * Click the `CARY` row (e.g., **`#13 Plumbing & HVAC Systems`**). **Row Details** shows a compact checklist of unmatched G703 lines with raw `#`, description, `$`, and `%` (e.g., `#14A Plumbing Rough-In ($500k @ 60%)` and `#14B HVAC Equipment ($700k @ 40%)`).
-  * **Check 1 row -> `Link to #N`:** Reconnects a drastically renamed line (`NEW+`) straight onto the DB row in one click.
-  * **Check 2+ rows -> `Combine into #N (48.33%)`:** Dollar-weighted N:1 rollup (`$580k / $1.2M = 48.33%`) in one click, auto-ignoring extras.
-  * **Check 2+ rows -> `Split #N into 2 rows`:** Auto-populates parent `#13` (`$500k @ 60%`) and sibling `#13.1` (`HVAC Equipment & Ductwork`, `$700k @ 40%`) with **zero re-typing**, copying `ItemType`, `RSDivision`, and `BuildingId` and auto-ignoring the source `NEW+` rows. Prior visit history (`SV 1..N-1`) copies onto `#13.1` automatically on commit.
-  * *(The lower **Manual Pairing & Rollup** dropdowns also remain available when starting from a `NEW+` row, and `Split base item` is selectable directly on `CARY` rows.)*
-* **Truly omitted `CARY` rows (no matching G703 line):** Leaving a `CARY` row untouched does **not** add its Scheduled Value a second time—it only inserts the current SV row in `dbo.AIAPercents` carrying forward last visit's `%`. On a real pay app, treat an unexpected `CARY` as a warning that the contractor may have accidentally dropped a line from the G703 (or verify it is an internal consultant/balancer line).
+* **`[1]` Disabled `Resolved` Hint:** While a row has a red blocking error, **Resolved** stays disabled with an inline prompt explaining why—fix the missing fields to unlock it.
 * **`[2]` New Change Order Metadata:** Review **Suggested Item #**, **Description**, **Item Type**, **RS Division**, **CO Source**, **Execution Status**, **CO Site Visit #**, and **Consultant Approved**. *(New COs automatically receive `0%` history rows for `SV 1..N-1` when applied.)*
 * **`[3]` Pre-Flight AIA Validation (`prob.aia`):**
   * **Click any error or warning** to jump directly to that row in the Reconciliation Grid (if hidden by a filter or **Hide Resolved**, the Workbench switches to **All** automatically).
