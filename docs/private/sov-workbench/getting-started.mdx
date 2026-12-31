@@ -42,20 +42,16 @@ When the modal opens, confirm the project context and pick your G703 source file
 
 ![Annotated Phase 1 Intake screen](./tutorial-images/02-intake-annotated.png)
 
-* **`[1]` Target Site Visit:** Pick the Site Visit you are entering progress for. *(If the selected visit is already published, a red warning banner alerts you before proceeding.)*
+* **`[1]` Target Site Visit \* *(Required)*:** Starts unselected (`Select visit...`) so you cannot accidentally import onto the wrong visit—the import button stays disabled until you deliberately pick one. The list reads strictly from **`dbo.SiteVisits`** (empty projects show only **`SV #1`**). *(If the selected visit is already published, a red warning banner alerts you before proceeding. If a phased project has `ShellComplete = 1` with zero `ProjectBuildings`, a red blocking banner halts import until buildings are created in **Hard Costs -> Buildings**.)*
 * **`[2]` Detected Mode:** Switches automatically based on what is already in StructDB:
-  * **Baseline SOV Initialization (`0` base items):** Creates the initial Schedule of Values and SV #1 percents from scratch.
+  * **Baseline SOV Initialization (`0` base items):** Creates the initial Schedule of Values along with its initial Site Visit percents (always written, not optional).
   * **Monthly SV Progress Update:** Normal monthly draw against an existing Schedule of Values.
   * **Re-Import / Update SV Progress:** The selected Site Visit already has rows; unchanged lines are marked `SAME` so you only review changes.
-* **`[3]` Percent Basis:** Choose how `%` is computed from the G703 dollars:
-  * **Total Completed & Stored (`Col G / C`)** *(default — matches printed Column H)*
-  * **Work in Place (`(Col D + E) / C`)** *(excludes Stored Materials in Column F)*
-  * *You can switch this again inside the Workbench without re-running extraction.*
-* **`[4]` AI Model Preset:** Used only for **PDF** sources. Disabled automatically for Excel files because `.xlsx` workbooks parse deterministically in under a second with zero AI cost.
-* **`[5]` Upload Contractor G703 (PDF or Excel `.xlsx`):** Drag and drop or click to browse. Excel uploads show a green **"Deterministic Excel Fast-Path active"** banner.
-* **`[6]` Or Pick an Ingested Project Document:** Choose a Pay App or G703 PDF already filed in the project's **Documents** tab.
-* **`[7]` Consultant Directives *(Optional)*:** Give plain-English instructions for tricky PDFs—for example: *"Pages 4–7 are the GC G703; ignore subcontractor backup on pages 8–34."*
-* **`[8]` Extract & Reconcile G703:** Starts extraction. For Excel files, the Workbench opens almost immediately; for multi-page PDFs, a live console shows progress through page isolation, tabular extraction, math audit, and database alignment.
+* **`[3]` AI Model Preset:** Used only for **PDF** sources. Disabled automatically for Excel files because `.xlsx` workbooks parse deterministically in under a second with zero AI cost.
+* **`[4]` Upload Contractor G703 (PDF or Excel `.xlsx`):** Drag and drop or click to browse. Excel uploads show a green **"Deterministic Excel Fast-Path active"** banner.
+* **`[5]` Or Pick an Ingested Project Document:** Choose a Pay App or G703 PDF already filed in the project's **Documents** tab.
+* **`[6]` Consultant Directives *(Optional)*:** Give plain-English instructions for tricky PDFs—for example: *"Pages 4–7 are the GC G703; ignore subcontractor backup on pages 8–34."*
+* **`[7]` Extract & Reconcile G703:** Starts extraction. For Excel files, the Workbench opens almost immediately; for multi-page PDFs, a live console shows progress through page isolation, tabular extraction, math audit, and database alignment. *(**Percent Basis** now lives exclusively in the Workbench DataGrid header right next to the percentages it calculates—defaulting to `Total Completed & Stored (Col G / C)`.)*
 
 :::tip[Resuming or Discarding Saved Work (Shared Across Machines)]
 
@@ -78,8 +74,8 @@ When a project has **0 existing rows** in `dbo.AIABaseItems`, the Workbench swit
 
 * **`[1]` Summary Cards:** `BASE SOV (DB)` starts at `$0.00`, `G703 MATH` confirms `100% Valid`, and `COMPLETED & STORED` shows your SV #1 draw total.
 * **`[2]` All Lines Queued as `NEW+`:** Every row from the G703 is staged to create a baseline SOV entry and its SV #1 percent row in one save. Select any row to review or adjust its values and classification in **Row Details**.
-* **`[3]` Auto-Classification:** `ItemType` and `RSDivision` are pre-filled automatically. Review and change any dropdowns before applying.
-* **`[4]` Apply 20 Rows:** Creates the full Schedule of Values and SV #1 percents in a single transaction.
+* **`[3]` Auto-Classification & Building Recommendations:** `ItemType` and `RSDivision` are pre-filled automatically. On phased projects (`ProjectBuildings` present), **`Building`** is also recommended from G703 section headers or descriptions (skipping non-building `ItemType`s like `General Conditions`, `Sitework`, and `Permits and Fees`). Review and adjust any dropdowns before applying.
+* **`[4]` Apply 20 Rows:** Creates the full Schedule of Values and its initial Site Visit percents in a single transaction.
 
 ---
 
@@ -89,17 +85,15 @@ For monthly updates (SV #2 and later), the Workbench highlights only the lines t
 
 ![Full SV #3 Workbench overview with numbered zones](./tutorial-images/04-sv3-overview-annotated.png)
 
-* **`[1]` Top Summary Strip:** Live totals for DB Base SOV, G703 Base SOV, Net Base Delta (turns green with **Balanced GMP reallocation** when internal line shifts net to `$0.00`), Change Orders, Completed & Stored, **G703 Math** (`100% Valid` vs. red `Discrepancies`), open/resolved counts, and auto-compressed numbering shifts.
-* **`[2]` Header Actions:**
-  * **Percent Basis dropdown:** Flip between `Col G / C` and Work in Place instantaneously.
+* **`[1]` Top Summary Strip & Action Buttons:** Live totals for DB Base SOV, G703 Base SOV, Net Base Delta (turns green with **Balanced GMP reallocation** when internal line shifts net to `$0.00`), Change Orders, Completed & Stored, **G703 Math** (`100% Valid` vs. red `Discrepancies`), open/resolved counts, and auto-compressed numbering shifts—with **`Verified Excel (.xlsx)`**, **`Refine Directives`**, and **`Source / Intake`** aligned on the right of the same row:
   * **Verified Excel (`.xlsx`):** Download a 3-tab workbook with live formulas (`AIA G703 (Live Formulas)`, `StructDB Reconciliation`, `AIA Import Template`).
   * **Refine Directives:** Re-run extraction with new instructions while **preserving every row you already edited or marked Resolved** (unmatched rows are matched by content fingerprint so shifted line positions do not swap edits, and `EDITED` vs. `RESOLVED` stay distinct). Explicit exclusions in directives override the default keep-every-row rule.
   * **Source / Intake:** Return to the Intake screen.
-* **`[3]` Item Numbering Shift Banner:** Appears when the contractor inserts a row mid-schedule and shifts subsequent item numbers (e.g., `12 rows shifted by +1`). Choose **Keep DB Numbers** *(default — inserts new lines using fractional numbers like `5.1`)* or **Renumber DB to G703**.
-* **`[4]` Filter Pills:** Start on **Needs Attention** to skip clean and completed lines. When viewing **Needs Attention**, resolved rows stay visible with a green checkmark until you click **Hide Resolved**.
-* **`[5]` Read-Only Reconciliation Grid:** Click or arrow through rows safely without accidental edits. All editing happens inside **Row Details** on the right, so every change stays next to the Side-by-Side comparison, warnings, and **Row Action**.
-* **`[6]` Row Details & Pre-Flight Validation:** Edit values, pick **Row Action**, manage **Review Status** (`Resolved` / `Ignore` / `Restore` / `Reopen` / `Revert`), compare Database vs. G703 Columns A–J, use one-click resolution options, manual pairing/split/rollup tools, and watch live `prob.aia` pre-flight validation (**click any error or warning to jump straight to that row**). *(For PDF sources, **Show Source PDF** appears in the header—hidden automatically for Excel files.)*
-* **`[7]` Status Footer, Save Draft & Apply Button:** Shows how many rows will be written vs. skipped (or blocking error count), live **StructDB draft sync status** (including who last saved and a warning if saving ever fails), a manual **Save Draft** button, **Cancel** (flushes any unsaved draft before closing), and **Apply**.
+* **`[2]` Item Numbering Shift Banner:** Appears when the contractor inserts a row mid-schedule and shifts subsequent item numbers (e.g., `12 rows shifted by +1`). Choose **Keep DB Numbers** *(default — inserts new lines using fractional numbers like `5.1`)* or **Renumber DB to G703**.
+* **`[3]` Filter Pills:** Start on **Needs Attention** to skip clean and completed lines. When viewing **Needs Attention**, resolved rows stay visible with a green checkmark until you click **Hide Resolved**.
+* **`[4]` Reconciliation Grid & `% Basis` Dropdown:** Read-only grid (click or arrow through rows safely). The **`% Basis`** dropdown sits in the grid header on the right (`Total Completed & Stored (Col G / C)` vs. `Work in Place ((Col D + E) / C)`—switches instantaneously without re-extracting). On phased projects, a **`BLDG`** column appears automatically. Unmatched rows show their raw G703 number beside unique fractional suggested numbers (e.g., `12.1 (G703 #14A)`, `12.2 (G703 #14B)`).
+* **`[5]` Row Details & Pre-Flight Validation:** Header shows **`Item #N — Description`** plus a **`Building`** badge when linked. Directly beneath **Action & Review Status** (`Resolved` / `Ignore` / `Restore` / `Reopen` / `Revert` on one unwrapped line), you get **`Building Assignment`** (on phased projects), **`Match G703 Rows`** (on `CARY` rows for one-box link/combine/split), compact **Edit Row Values** (`Scheduled Value` + `Completion` on row 1; `New Contr. %` + `New Cons. %` on row 2), collapsible **Side-by-Side Comparison (`<details>`)**, proportional classification fields (**Item #** / **Description**, **Item Type** / **RS Division**), and clickable `prob.aia` **Pre-Flight** validation (**click any error or warning to jump straight to that row**). *(For PDF sources, **Show Source PDF** appears in the header—hidden automatically for Excel files.)*
+* **`[6]` Status Footer, Save Draft & Apply Button:** Shows how many rows will be written vs. skipped (or blocking error count), live **StructDB draft sync status** (including who last saved and a warning if saving ever fails), a manual **Save Draft** button, **Cancel** (flushes any unsaved draft before closing), and **Apply** *(only blocked by red Pre-Flight errors—clicking **Resolved** is optional tracking)*.
 
 ---
 

@@ -53,6 +53,8 @@ It is flagged in **amber** inside **Needs Attention** rather than marked `OK` be
 1. **Heavily renamed contractor line:** If the GC renamed an item so drastically that automatic matching didn't recognize it, you'll usually see a matching **`NEW+`** row elsewhere in the grid. Select that `NEW+` row and use **Re-link to DB Item (1:1)** to reconnect them instead of creating a duplicate.
 2. **Internal consultant line (e.g., a `Balancer` or soft-cost row):** Lines you added internally won't appear on the contractor's G703. Leaving `CARY` as-is carries forward last visit's `%` automatically so `prob.aia` stays happy—or you can override its value/percent directly if rebalancing is needed.
 
+**Does leaving a `CARY` row add its Scheduled Value a second time?** No—it is already in `dbo.AIABaseItems`. `CARY` only writes the current visit's `%` row into `dbo.AIAPercents` carrying forward last visit's percentages. *(On a real pay app, though, an unexpected `CARY` warns you that the contractor may have dropped a line from their G703.)*
+
 *(Items already marked `ItemComplete = 1`—including completed lines retired in an earlier visit with no prior-SV percent row—or at `100% / 100%` are marked `DONE` and never show up as `CARY`.)*
 
 ---
@@ -92,6 +94,36 @@ This is common on GMP budgets when a contractor reallocates dollars or corrects 
 * **The Workbench does not flag or block it.** It imports the lower `%` cleanly with no `REGR` badge or pre-flight warning.
 * **Let `prob.aia` notify you after commit:** The database's **AIA Errors** pane flags `Previous ConsultantsEstimate larger than later one` so you still have visibility.
 * **Do not rewrite the previous Site Visit** (`89% → 84%`) just to silence the DB warning—that rewrites published history and hides which period the credit actually occurred in.
+
+---
+
+## Why do I have to pick `Target Site Visit *` every time I open Intake?
+
+To prevent accidentally importing progress onto the wrong Site Visit. The dropdown starts unselected (`Select visit...`), disables the import button until you choose one, and reads strictly from **`dbo.SiteVisits`** so a mistagged document can never inject a phantom visit number. If a project has zero site visits yet, **`SV #1`** is the only option.
+
+---
+
+## Why is Intake blocked with a message that buildings are required?
+
+Projects marked as phased (**`Projects.ShellComplete = 1`**, Multiple Buildings/TIs) require at least one row in **`dbo.ProjectBuildings`** before importing an SOV. Create the buildings under **Hard Costs -> Buildings** and reopen Intake.
+
+---
+
+## If I split a line that has a Building assigned, do the split items keep the Building?
+
+**Yes.** Split siblings inherit the parent row's `BuildingId` (and `IsBuilding = 1`)—including if you changed the parent's **Building Assignment** in the same Workbench session before clicking **Apply**. When splitting via **`Match G703 Rows`**, each sibling takes the matched G703 row's recommended building (falling back to the parent's building).
+
+---
+
+## Do I have to click `Resolved` on balanced `GMP$` rows (or every open row) before `Apply`?
+
+**No.** **`Apply`** only blocks on red **Pre-Flight** errors—never on unresolved `Needs Attention` rows. Check **`Net Base Delta`** at the top (`$0.00` + **Balanced GMP reallocation** confirms all `GMP$` rows cancel out automatically), and use **`Resolved`** only if you want progress tracking or to clear rows with **Hide Resolved**.
+
+---
+
+## On a `MATH!` row, should I save as draft or approve first if I need to call the contractor?
+
+**Save as draft and call them**—your entire session is saved safely in **`dbo.SOVWorkbenchDrafts`** without putting unverified numbers into `dbo.AIAPercents`. Once they confirm, click **Resume Draft**, enter the right `%`, mark **`Resolved`**, and **Apply**.
 
 ---
 
