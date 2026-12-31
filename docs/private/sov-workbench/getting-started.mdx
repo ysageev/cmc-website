@@ -187,6 +187,27 @@ New Change Orders and unmatched lines require `ItemType` and `RSDivision` before
 
 ---
 
+### `$0.00` Section Sub-Headers & Ignoring Stray Rows (`IGNORED`)
+
+Some G703 templates print `$0.00` across every column on divider lines (such as `General Construction`, `006A Contract Allowance`, or `012A Area A`) instead of leaving those cells blank.
+
+* **Auto-ignored on import:** Blank-cell dividers are skipped before matching, and all-zero divider rows (blank item #, letter-suffixed like `006A`, or immediately under a section header) default to **`IGNORED`**—no `Item Type` or `RS Division` required, and nothing written to StructDB.
+* **Safe to override either way:** Ignored rows stay visible under the **All** tab with a one-click **Restore** button (and self-correct to **`NEW+`** in a later pay app if a non-zero value appears). If a stray `$0.00` label slips through as `NEW+`, click **Ignore** right next to **Resolved** in **Row Details**.
+* **Don't use `Refine Directives` for single rows:** Use **Ignore** for individual lines already in the grid; reserve **Refine Directives** for whole-PDF instructions (e.g., *"pages 4–7 only"*). See [Handling `$0.00` section headers](#how-do-i-handle-000-section-headers-like-area-a-general-construction-or-006a) in the FAQ for why headers stay out of `dbo.AIABaseItems`.
+
+---
+
+### Legacy Change Orders (`DRFT`) & Lower `%` Adjustments
+
+Older Change Orders saved under generic titles (like `"Change Order #02"`, `"#03"`, `"#05"`) and negative-draw corrections (like `89% → 84%` on a GMP line) are handled cleanly without creating duplicates or rewriting history:
+
+* **Exact-value CO matching:** Unmatched COs (including `ItemComplete = 1` COs) pair automatically to generic-labeled DB Change Orders by exact Scheduled Value—so completed COs become **`DONE`** instead of proposing duplicate `CO+` rows.
+* **Verify CO-number mismatches (`DRFT`):** If a unique dollar match has differing CO numbers (for example, DB `"Change Order #02"` vs. G703 `"CO #1 Pond Clean Out"` at `$5,841.00`), it lands in **Needs Attention** as **`DRFT`**. Confirm it is the same Change Order, then click **Resolved**.
+* **Numbering shift banner:** When DB CO numbers (e.g., `#200–#210`) differ from the PDF line numbers (`#124–#133`), leave the teal **Item Numbering Shift Detected** banner on **`Keep DB Numbers`**.
+* **Lower current `%` than prior SV (e.g., `89% → 84%`):** The Workbench imports the lower `%` cleanly with no warning or blocker. **Do not** go back and overwrite the previous Site Visit—let the post-commit **AIA Errors** pane (`prob.aia`) keep its informational note so history shows the period the credit actually occurred.
+
+---
+
 ## 7. Verifying Against the Source PDF
 
 When working from a **PDF**, click **Show Source PDF** in the **Row Details** header (or **View source page N** on any row) to slide open the original continuation sheet right inside the modal.
