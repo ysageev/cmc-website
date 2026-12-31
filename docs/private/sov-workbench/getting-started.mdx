@@ -53,6 +53,11 @@ When the modal opens, confirm the project context and pick your G703 source file
 * **`[6]` Consultant Directives *(Optional)*:** Give plain-English instructions for tricky PDFs—for example: *"Pages 4–7 are the GC G703; ignore subcontractor backup on pages 8–34."*
 * **`[7]` Extract & Reconcile G703:** Starts extraction. For Excel files, the Workbench opens almost immediately; for multi-page PDFs, a live console shows progress through page isolation, tabular extraction, math audit, and database alignment. *(**Percent Basis** now lives exclusively in the Workbench DataGrid header right next to the percentages it calculates—defaulting to `Total Completed & Stored (Col G / C)`.)*
 
+![Live PDF extraction console streaming isolate and extract stages](./tutorial-images/02d-ai-progress-annotated.png)
+
+* **`[1]` Live Extraction Stream:** For multi-page PDFs, each stage (`ISOLATE`, `EXTRACT`) streams in real time with elapsed timing and TTFT feedback.
+* **`[2]` Cancel Extraction:** Stops an in-progress AI run cleanly without touching StructDB.
+
 :::tip[Resuming or Discarding Saved Work (Shared Across Machines)]
 
 Your in-progress Workbench draft auto-saves to StructDB (**`dbo.SOVWorkbenchDrafts`**) **per Project + Site Visit**—not just in your browser—so you or a colleague can pick it up from any computer. It only writes to the server when something actually changes (~2 seconds after edits settle, plus an automatic save on close or via **Save Draft**).
@@ -61,6 +66,8 @@ Your in-progress Workbench draft auto-saves to StructDB (**`dbo.SOVWorkbenchDraf
 - **Discard** deletes the shared draft row for that Site Visit—it never touches your committed SOV data or source files.
 - Successful **Apply** deletes the draft automatically inside the same database transaction.
 - Drafts use **last-write-wins**, so avoid having two people edit the exact same Project + Site Visit draft at the same time.
+
+![Shared StructDB Resume Draft banner showing row count, timestamp, and last editor](./tutorial-images/02c-intake-resume-draft-annotated.png)
 
 :::
 

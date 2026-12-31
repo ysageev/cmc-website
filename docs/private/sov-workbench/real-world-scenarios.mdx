@@ -66,7 +66,12 @@ When an item hits **`100%` complete** with **`$0.00` retainage in Column J** on 
 
 New Change Orders and unmatched lines require `ItemType` and `RSDivision` before saving.
 
-![Row Details showing manual pairing, Change Order metadata, and blocking Pre-Flight errors](./tutorial-images/06-sv3-co-preflight-annotated.png)
+![One-box Match G703 Rows checklist on a CARY item with Combine and Split buttons](./tutorial-images/06-sv3-match-g703-rows-annotated.png)
+
+* **`[1]` Unmatched G703 Checklist:** Shows raw G703 `#`, description, `$`, and `%` (e.g., `#14A` and `#14B`).
+* **`[2]` One-Click Actions:** Combine into `#13` with live dollar-weighted `%` preview (`48.33%`) or split `#13` into 2 rows with zero re-typing.
+
+![Row Details showing disabled Resolved button, Building recommendation, and New Change Order Metadata](./tutorial-images/07-sv3-co-preflight-annotated.png)
 
 * **`[1]` One-Box `Match G703 Rows` (fastest path on `CARY` rows):**
   * Click the `CARY` row (e.g., **`#13 Plumbing & HVAC Systems`**). **Row Details** shows a compact checklist of unmatched G703 lines with raw `#`, description, `$`, and `%` (e.g., `#14A Plumbing Rough-In ($500k @ 60%)` and `#14B HVAC Equipment ($700k @ 40%)`).
@@ -87,6 +92,8 @@ New Change Orders and unmatched lines require `ItemType` and `RSDivision` before
 
 Some G703 templates print `$0.00` across every column on divider lines (such as `General Construction`, `006A Contract Allowance`, or `012A Area A`) instead of leaving those cells blank.
 
+![Row Details showing an auto-ignored $0.00 section sub-header with Restore button](./tutorial-images/06b-sv3-ignored-subheader-annotated.png)
+
 * **Auto-ignored on import:** Blank-cell dividers are skipped before matching, and all-zero divider rows (blank item #, letter-suffixed like `006A`, or immediately under a section header) default to **`IGNORED`**—no `Item Type` or `RS Division` required, and nothing written to StructDB.
 * **Safe to override either way:** Ignored rows stay visible under the **All** tab with a one-click **Restore** button (and self-correct to **`NEW+`** in a later pay app if a non-zero value appears). If a stray `$0.00` label slips through as `NEW+`, click **Ignore** right next to **Resolved** in **Row Details**.
 * **Don't use `Refine Directives` for single rows:** Use **Ignore** for individual lines already in the grid; reserve **Refine Directives** for whole-PDF instructions (e.g., *"pages 4–7 only"*). See [Handling `$0.00` section headers](./faq#how-do-i-handle-000-section-headers-like-area-a-general-construction-or-006a) in the FAQ for why headers stay out of `dbo.AIABaseItems`.
@@ -106,6 +113,10 @@ When a row's printed `Total Completed & Stored (Col G)` disagrees with `D + E + 
 ## Legacy Change Orders (`DRFT`) & Lower `%` Adjustments
 
 Older Change Orders saved under generic titles (like `"Change Order #02"`, `"#03"`, `"#05"`) and negative-draw corrections (like `89% → 84%` on a GMP line) are handled cleanly without creating duplicates or rewriting history:
+
+![Row Details showing exact-value CO match DRFT mismatch warning](./tutorial-images/06c-sv3-legacy-co-drft-annotated.png)
+
+![Item #18 showing 89% to 84% imported cleanly as OK with no REGR warning and raw G703 tags on 12.1 and 12.2](./tutorial-images/07b-sv3-lower-pct-ok-annotated.png)
 
 * **Exact-value CO matching:** Unmatched COs (including `ItemComplete = 1` COs) pair automatically to generic-labeled DB Change Orders by exact Scheduled Value—so completed COs become **`DONE`** instead of proposing duplicate `CO+` rows.
 * **Verify CO-number mismatches (`DRFT`):** If a unique dollar match has differing CO numbers (for example, DB `"Change Order #02"` vs. G703 `"CO #1 Pond Clean Out"` at `$5,841.00`), it lands in **Needs Attention** as **`DRFT`**. Confirm it is the same Change Order, then click **Resolved**.
