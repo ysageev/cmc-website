@@ -2,13 +2,22 @@
 sidebar_position: 1
 title: Getting Started
 ---
+
+import ZoomImage from "@site/src/components/common/ZoomImage";
+import whatToDoImg from "./tutorial-images/what-to-do-flowchart.png";
+import ingestionPipelineImg from "./tutorial-images/ingestion-pipeline-flowchart.png";
+import submittalReceiptImg from "./tutorial-images/submittal-receipt-email-annotated.png";
+import triageQueueImg from "./tutorial-images/triage-queue-annotated.png";
+import triageSummaryImg from "./tutorial-images/triage-summary-modal-annotated.png";
+import triageDiffImg from "./tutorial-images/triage-diff-modal-annotated.png";
+
 ![Construction Monitoring Consultants: Automated Document Processing: Getting Started](./tutorial-images/tutorial-header-light.png)
 
 ## Introduction
 
 This document is a quick-start guide for using the new **StructDB Document Processing Pipeline**. It gives you enough information to get started with the most common use cases and a basic overview of the pipeline. It does not cover a wide range of edge cases. For a complete understanding of the architecture, see the **Automated Document Submission Pipeline Specification**.
 
-![What Do I Have to Do?](./tutorial-images/what-to-do-flowchart.png)
+<ZoomImage src={whatToDoImg} alttext="What Do I Have to Do?" />
 
 ### What You Can Stop Doing:
 
@@ -88,7 +97,7 @@ This document is a quick-start guide for using the new **StructDB Document Proce
 
 ## 1. How the Pipeline Works
 
-![Document Submission Pipeline](./tutorial-images/ingestion-pipeline-flowchart.png)
+<ZoomImage src={ingestionPipelineImg} alttext="Document Submission Pipeline" />
 
 ---
 
@@ -96,7 +105,7 @@ This document is a quick-start guide for using the new **StructDB Document Proce
 
 When an email hits `docs@go-cmc.com`, the system immediately sends this receipt so you never have to chase down bad file formats or duplicates:
 
-![Annotated Submittal Receipt Email](./tutorial-images/submittal-receipt-email-annotated.png)
+<ZoomImage src={submittalReceiptImg} alttext="Annotated Submittal Receipt Email" />
 
 * **`[1]` Scoreboard:** Total files inspected, accepted (`Received`), and blocked (`Rejected`). Only green `Received` files enter your Triage Queue.
 * **`[2]` Email Header:** Original subject line and sender address.
@@ -112,7 +121,7 @@ When an email hits `docs@go-cmc.com`, the system immediately sends this receipt 
 
 Click the **Document Triage** icon in the top navigation bar of StructDB.
 
-![Annotated Document Triage Queue](./tutorial-images/triage-queue-annotated.png)
+<ZoomImage src={triageQueueImg} alttext="Annotated Document Triage Queue" />
 
 * **`[1]` Queue Tabs:** **Awaiting Review** (ready now) vs. **Pending** (large scans currently finishing OCR).
 * **`[2]` & `[3]` Filters & Sort:** Filter by **My Projects** (`[2]`) or sort/search (`[3]`).
@@ -139,11 +148,11 @@ Click the **Document Triage** icon in the top navigation bar of StructDB.
 ### Case 2: Document Has Warnings (`WARNING`) — Check `Summary` or `Diff`
 When a card shows yellow warning banners (`[11]`), click **`Summary`** or **`Diff`** (`[9]`) to inspect the details without reading the whole PDF:
 
-![Annotated Executive Summary Popup](./tutorial-images/triage-summary-modal-annotated.png)
+<ZoomImage src={triageSummaryImg} alttext="Annotated Executive Summary Popup" />
 
 * **`Summary` Popup:** Shows a 2-sentence overview (`[1]`), extracted dollar amounts (`[2]`), and who signed on what dates (`[3]`).
 
-![Annotated Engine Diff Comparison Popup](./tutorial-images/triage-diff-modal-annotated.png)
+<ZoomImage src={triageDiffImg} alttext="Annotated Engine Diff Comparison Popup" />
 
 * **`Diff` Popup:** Compares every compliance check side-by-side (`[2]` & `[3]`)—such as Architect Signature, Contractor Signature, Dollar Adjustment, and Cost Backup.
 * **Decision:** If acceptable, click **`Approve & Move to Docs`**. If the contractor needs to resubmit, click **`Reject`**.
