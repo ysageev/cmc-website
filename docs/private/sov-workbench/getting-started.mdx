@@ -5,13 +5,23 @@ toc_min_heading_level: 2
 toc_max_heading_level: 3
 ---
 
+import ZoomImage from "@site/src/components/common/ZoomImage";
+import workflowOverviewImg from "./tutorial-images/workflow-overview.png";
+import aiaToolbarImg from "./tutorial-images/01-aia-toolbar-annotated.png";
+import intakeImg from "./tutorial-images/02-intake-annotated.png";
+import aiProgressImg from "./tutorial-images/02d-ai-progress-annotated.png";
+import resumeDraftImg from "./tutorial-images/02c-intake-resume-draft-annotated.png";
+import sv1BaselineImg from "./tutorial-images/02b-sv1-baseline-annotated.png";
+import sv3OverviewImg from "./tutorial-images/04-sv3-overview-annotated.png";
+import sv3PdfDrawerImg from "./tutorial-images/08-sv3-pdf-drawer-annotated.png";
+
 ![StructDB Consultant Quick-Start Guide: SOV & AIA G703 Progress Workbench](./tutorial-images/tutorial-header.png)
 
 ## Introduction
 
 The **SOV & AIA G703 Progress Workbench** lets you bring a contractor's Schedule of Values (Pay App **G703 Continuation Sheet**) straight into StructDB from either **Excel (`.xlsx` / `.xlsm`)** or **PDF**—without keying row-by-row through `/dataentry`, re-checking arithmetic by hand, or chasing `prob.aia` errors after the fact.
 
-![Four-step SOV Workbench workflow: Intake, Extract & Check, Review Flagged Rows, Apply & Export](./tutorial-images/workflow-overview.png)
+<ZoomImage src={workflowOverviewImg} alttext="Four-step SOV Workbench workflow: Intake, Extract & Check, Review Flagged Rows, Apply & Export" />
 
 ### What You Can Stop Doing
 
@@ -30,7 +40,7 @@ The **SOV & AIA G703 Progress Workbench** lets you bring a contractor's Schedule
 
 Open your project's **Hard Costs -> AIA** tab and click the **purple sparkles** icon in the toolbar (`[1]`).
 
-![AIA toolbar with the purple sparkles button highlighted](./tutorial-images/01-aia-toolbar-annotated.png)
+<ZoomImage src={aiaToolbarImg} alttext="AIA toolbar with the purple sparkles button highlighted" />
 
 * **`[1]` Receive G703 Progress / Convert to Excel:** Opens the Workbench modal. Nothing is written to the database until you click **Apply** at the very end.
 
@@ -40,7 +50,7 @@ Open your project's **Hard Costs -> AIA** tab and click the **purple sparkles** 
 
 When the modal opens, confirm the project context and pick your G703 source file.
 
-![Annotated Phase 1 Intake screen](./tutorial-images/02-intake-annotated.png)
+<ZoomImage src={intakeImg} alttext="Annotated Phase 1 Intake screen" />
 
 * **`[1]` Target Site Visit \* *(Required)*:** Starts unselected (`Select visit...`) so you cannot accidentally import onto the wrong visit—the import button stays disabled until you deliberately pick one. The list reads strictly from **`dbo.SiteVisits`** (empty projects show only **`SV #1`**). *(If the selected visit is already published, a red warning banner alerts you before proceeding. If a phased project has `ShellComplete = 1` with zero `ProjectBuildings`, a red blocking banner halts import until buildings are created in **Hard Costs -> Buildings**.)*
 * **`[2]` Detected Mode:** Switches automatically based on what is already in StructDB:
@@ -53,7 +63,7 @@ When the modal opens, confirm the project context and pick your G703 source file
 * **`[6]` Consultant Directives *(Optional)*:** Give plain-English instructions for tricky PDFs—for example: *"Pages 4–7 are the GC G703; ignore subcontractor backup on pages 8–34."*
 * **`[7]` Extract & Reconcile G703:** Starts extraction. For Excel files, the Workbench opens almost immediately; for multi-page PDFs, a live console shows progress through page isolation, tabular extraction, math audit, and database alignment. *(**Percent Basis** now lives exclusively in the Workbench DataGrid header right next to the percentages it calculates—defaulting to `Total Completed & Stored (Col G / C)`.)*
 
-![Live PDF extraction console streaming isolate and extract stages](./tutorial-images/02d-ai-progress-annotated.png)
+<ZoomImage src={aiProgressImg} alttext="Live PDF extraction console streaming isolate and extract stages" />
 
 * **`[1]` Live Extraction Stream:** For multi-page PDFs, each stage (`ISOLATE`, `EXTRACT`) streams in real time with elapsed timing and TTFT feedback.
 * **`[2]` Cancel Extraction:** Stops an in-progress AI run cleanly without touching StructDB.
@@ -67,7 +77,7 @@ Your in-progress Workbench draft auto-saves to StructDB (**`dbo.SOVWorkbenchDraf
 - Successful **Apply** deletes the draft automatically inside the same database transaction.
 - Drafts use **last-write-wins**, so avoid having two people edit the exact same Project + Site Visit draft at the same time.
 
-![Shared StructDB Resume Draft banner showing row count, timestamp, and last editor](./tutorial-images/02c-intake-resume-draft-annotated.png)
+<ZoomImage src={resumeDraftImg} alttext="Shared StructDB Resume Draft banner showing row count, timestamp, and last editor" />
 
 :::
 
@@ -77,7 +87,7 @@ Your in-progress Workbench draft auto-saves to StructDB (**`dbo.SOVWorkbenchDraf
 
 When a project has **0 existing rows** in `dbo.AIABaseItems`, the Workbench switches into **Baseline SOV Initialization** mode automatically.
 
-![SV #1 Baseline SOV Initialization showing auto-classified NEW+ rows](./tutorial-images/02b-sv1-baseline-annotated.png)
+<ZoomImage src={sv1BaselineImg} alttext="SV #1 Baseline SOV Initialization showing auto-classified NEW+ rows" />
 
 * **`[1]` Summary Cards:** `BASE SOV (DB)` starts at `$0.00`, `G703 MATH` confirms `100% Valid`, and `COMPLETED & STORED` shows your SV #1 draw total.
 * **`[2]` All Lines Queued as `NEW+`:** Every row from the G703 is staged to create a baseline SOV entry and its SV #1 percent row in one save. Select any row to review or adjust its values and classification in **Row Details**.
@@ -90,7 +100,7 @@ When a project has **0 existing rows** in `dbo.AIABaseItems`, the Workbench swit
 
 For monthly updates (SV #2 and later), the Workbench highlights only the lines that need your attention.
 
-![Full SV #3 Workbench overview with numbered zones](./tutorial-images/04-sv3-overview-annotated.png)
+<ZoomImage src={sv3OverviewImg} alttext="Full SV #3 Workbench overview with numbered zones" />
 
 * **`[1]` Top Summary Strip & Action Buttons:** Live totals for DB Base SOV, G703 Base SOV, Net Base Delta (turns green with **Balanced GMP reallocation** when internal line shifts net to `$0.00`), Change Orders, Completed & Stored, **G703 Math** (`100% Valid` vs. red `Discrepancies`), open/resolved counts, and auto-compressed numbering shifts—with **`Verified Excel (.xlsx)`**, **`Refine Directives`**, and **`Source / Intake`** aligned on the right of the same row:
   * **Verified Excel (`.xlsx`):** Download a 3-tab workbook with live formulas (`AIA G703 (Live Formulas)`, `StructDB Reconciliation`, `AIA Import Template`).
@@ -132,7 +142,7 @@ For monthly updates (SV #2 and later), the Workbench highlights only the lines t
 
 When working from a **PDF**, click **Show Source PDF** in the **Row Details** header (or **View source page N** on any row) to slide open the original continuation sheet right inside the modal.
 
-![Source G703 PDF slide-over viewer open beside the live grid](./tutorial-images/08-sv3-pdf-drawer-annotated.png)
+<ZoomImage src={sv3PdfDrawerImg} alttext="Source G703 PDF slide-over viewer open beside the live grid" />
 
 * **`[1]` Live Grid Remains Visible:** Reference row numbers and badges while checking the PDF.
 * **`[2]` Focused Continuation Page:** Opens directly to the row's source page at fit-to-width with the thumbnail sidebar collapsed automatically.
