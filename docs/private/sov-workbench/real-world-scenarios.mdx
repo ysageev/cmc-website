@@ -1,0 +1,91 @@
+---
+sidebar_position: 2
+title: Real-World Scenarios
+toc_min_heading_level: 2
+toc_max_heading_level: 3
+---
+
+Walkthroughs for the most common non-routine situations you'll encounter when reconciling a G703 pay app. For the core step-by-step workflow and status badge reference, start with [Getting Started](./getting-started).
+
+---
+
+## Prior Consultant Holdbacks (`HOLD`)
+
+When last visit's Consultant `%` was lower than the Contractor `%`, the Workbench flags the row **`HOLD`** instead of silently wiping out your adjustment.
+
+![Row Details focused on a HOLD row with Quick Resolution options](./tutorial-images/05-sv3-holdback-annotated.png)
+
+* **`[1]` Why This Row Is Flagged:** Shows last visit's exact variance (e.g., `Contractor 40.00% vs Consultant 25.00%, delta -15.00%`).
+* **`[2]` Holdback Quick Resolution:** Pick one option in a single click (on a `HOLD`-only row with no other issues or blocking errors, this automatically marks the row **`Resolved`** to save time):
+  * **Maintain Prior Holdback Delta:** Carries the `-15%` hold forward (`55% - 15% = 40%`).
+  * **Accept Contractor % (Release Holdback):** Matches the contractor's `55%`.
+  * **Freeze at Prior SV Consultant %:** Keeps the line at `25%`.
+  * *If you type your own `%` inside **Edit Row Values**, a **Custom Manual Edit** radio button appears while keeping these 3 presets available as one-click undo.*
+* **`[3]` Retainage Release:** Available on any item whose retainage has not yet been released in StructDB.
+
+---
+
+## Balanced GMP Reallocations (`GMP$`)
+
+When a GC moves dollars between two base lines (for example, `-$35,000` from Concrete into `+$35,000` on Structural Steel), the total base contract sum stays unchanged.
+
+![SV #2 Balanced GMP reallocation with checkbox highlighted](./tutorial-images/03-sv2-gmp-annotated.png)
+
+* **`[1]` Net Base Delta (`$0.00`):** Automatically detects and labels **Balanced GMP reallocation**.
+* **`[2]` Flagged Pair (`GMP$`):** Both shifted lines appear together in the grid.
+* **`[3]` Update vs. Stage Choice:**
+  * **Unchecked *(default)*:** Updates `dbo.AIABaseItems.ScheduledValue` to match the G703 while **automatically preserving the original baseline in `GMSchedValue`** for Budget Variance reporting.
+  * **Checked:** Keeps `dbo.AIABaseItems.ScheduledValue` unchanged and stages the contractor's new amount in `dbo.AIAPercents.NewScheduledValue` for review.
+
+---
+
+## Retainage Release Suggestions
+
+When an item hits **`100%` complete** with **`$0.00` retainage in Column J** on a project that otherwise holds retainage, **Row Details** flags the suggestion automatically.
+
+![Retainage Release suggestion highlighted inside Row Details](./tutorial-images/03b-sv2-retainage-annotated.png)
+
+* **`[1]` Retainage Release:** Check the box to set `RetainageReleased = 1` on `dbo.AIABaseItems` during the same save.
+
+---
+
+## New Change Orders (`CO+`), Manual Pairing & Pre-Flight Validation
+
+New Change Orders and unmatched lines require `ItemType` and `RSDivision` before saving.
+
+![Row Details showing manual pairing, Change Order metadata, and blocking Pre-Flight errors](./tutorial-images/06-sv3-co-preflight-annotated.png)
+
+* **`[1]` Manual Pairing & Rollup (for mispaired or split contractor lines):**
+  * **Re-link to DB Item (1:1):** Use when the contractor renamed a line so drastically it showed up as `NEW+` while the real DB item sits in `CARY`.
+  * **Roll up into DB Item (N:1 dollar-weighted):** Use when the contractor broke one StructDB line into two (e.g., *Plumbing `$500k @ 60%`* + *HVAC `$700k @ 40%`*). Combines the dollars (`$580k / $1.2M = 48.33%`) instead of falsely averaging percentages (`50%`) and marks the extra line `IGNORE`.
+  * **Split Base Item (1:N):** If you *want* StructDB to split that line permanently going forward, pick the DB row and change **Row Action** to **Split base item**. Add fractional siblings (`13.1`, `13.2`), and prior visit history (`SV 1..N-1`) copies onto them automatically on commit.
+* **`[2]` New Change Order Metadata:** Review **Suggested Item #**, **Description**, **Item Type**, **RS Division**, **CO Source**, **Execution Status**, **CO Site Visit #**, and **Consultant Approved**. *(New COs automatically receive `0%` history rows for `SV 1..N-1` when applied.)*
+* **`[3]` Pre-Flight AIA Validation (`prob.aia`):**
+  * **Click any error or warning** to jump directly to that row in the Reconciliation Grid (if hidden by a filter or **Hide Resolved**, the Workbench switches to **All** automatically).
+  * **Red blocking errors** (such as missing `ItemType`/`RSDivision`, `ItemComplete` checked under `100%`, duplicate DB item targets, or missing split siblings) keep both **`Resolved`** (for that row) and **`Apply`** disabled until fixed.
+  * **Amber warnings** (such as a `Combined` CO that will need `COItemization` breakdown) alert you without blocking commit.
+
+---
+
+## `$0.00` Section Sub-Headers & Ignoring Stray Rows (`IGNORED`)
+
+Some G703 templates print `$0.00` across every column on divider lines (such as `General Construction`, `006A Contract Allowance`, or `012A Area A`) instead of leaving those cells blank.
+
+* **Auto-ignored on import:** Blank-cell dividers are skipped before matching, and all-zero divider rows (blank item #, letter-suffixed like `006A`, or immediately under a section header) default to **`IGNORED`**—no `Item Type` or `RS Division` required, and nothing written to StructDB.
+* **Safe to override either way:** Ignored rows stay visible under the **All** tab with a one-click **Restore** button (and self-correct to **`NEW+`** in a later pay app if a non-zero value appears). If a stray `$0.00` label slips through as `NEW+`, click **Ignore** right next to **Resolved** in **Row Details**.
+* **Don't use `Refine Directives` for single rows:** Use **Ignore** for individual lines already in the grid; reserve **Refine Directives** for whole-PDF instructions (e.g., *"pages 4–7 only"*). See [Handling `$0.00` section headers](./faq#how-do-i-handle-000-section-headers-like-area-a-general-construction-or-006a) in the FAQ for why headers stay out of `dbo.AIABaseItems`.
+
+---
+
+## Legacy Change Orders (`DRFT`) & Lower `%` Adjustments
+
+Older Change Orders saved under generic titles (like `"Change Order #02"`, `"#03"`, `"#05"`) and negative-draw corrections (like `89% → 84%` on a GMP line) are handled cleanly without creating duplicates or rewriting history:
+
+* **Exact-value CO matching:** Unmatched COs (including `ItemComplete = 1` COs) pair automatically to generic-labeled DB Change Orders by exact Scheduled Value—so completed COs become **`DONE`** instead of proposing duplicate `CO+` rows.
+* **Verify CO-number mismatches (`DRFT`):** If a unique dollar match has differing CO numbers (for example, DB `"Change Order #02"` vs. G703 `"CO #1 Pond Clean Out"` at `$5,841.00`), it lands in **Needs Attention** as **`DRFT`**. Confirm it is the same Change Order, then click **Resolved**.
+* **Numbering shift banner:** When DB CO numbers (e.g., `#200–#210`) differ from the PDF line numbers (`#124–#133`), leave the teal **Item Numbering Shift Detected** banner on **`Keep DB Numbers`**.
+* **Lower current `%` than prior SV (e.g., `89% → 84%`):** The Workbench imports the lower `%` cleanly with no warning or blocker. **Do not** go back and overwrite the previous Site Visit—let the post-commit **AIA Errors** pane (`prob.aia`) keep its informational note so history shows the period the credit actually occurred.
+
+---
+
+Have a quick question about how a button, status, or draft behaves? Check the [FAQ](./faq).

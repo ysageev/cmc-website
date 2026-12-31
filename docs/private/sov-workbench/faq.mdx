@@ -1,0 +1,103 @@
+---
+sidebar_position: 3
+title: FAQ
+toc_min_heading_level: 2
+toc_max_heading_level: 3
+---
+
+Quick answers to common questions about the **SOV & AIA G703 Progress Workbench**. See also [Getting Started](./getting-started) and [Real-World Scenarios](./real-world-scenarios).
+
+---
+
+## What is the difference between `EDITED` and `RESOLVED`?
+
+The Workbench separates **draft edits** from **finished review**:
+
+* **`EDITED` (blue pill, dot `•` on grid badge):** You changed one or more fields on this row in **Row Details**, and those changes are protected if you click **Refine Directives** or switch **Percent Basis**. The row **keeps its original warning color** (for example, red `MATH!` or amber `HOLD`) and **stays open in Needs Attention** so an unrelated tweak like *Mark Retainage Released* never falsely clears a real issue.
+* **`RESOLVED` (green pill with checkmark):** You are genuinely finished reviewing this row. It decrements **Needs Attention**, turns green in the grid, and clears out when you click **Hide Resolved**.
+* **Multi-edit friendly:** Neither `EDITED` nor `RESOLVED` prevents further edits — keep editing fields in any order inside **Row Details**.
+* **Preserving edits:** Any row marked `EDITED` *or* `RESOLVED` is preserved during **Refine Directives** / **Percent Basis** re-extraction.
+
+---
+
+## How do the `Resolved`, `Ignore`, `Restore`, `Reopen`, and `Revert` buttons work?
+
+You will find them under **Row Details -> Action & Review Status -> Review Status**:
+
+* **`Resolved`:** Explicitly marks the row finished. It is **disabled (grayed out)** whenever that row has a blocking **Pre-Flight** error (like missing `ItemType` / `RSDivision` or `ItemComplete` checked under `100%`). Once you fix the blocking error, **`Resolved`** unlocks — and if you introduce a blocking error later, `RESOLVED` clears automatically. *(On a `HOLD`-only row with no other issues or errors, clicking one of the 3 **Holdback Quick Resolution** radio buttons automatically marks it `RESOLVED` to save clicks.)*
+* **`Ignore`:** One-click shortcut that skips writing the row to StructDB, displays **`IGNORED`** in the grid, clears `Needs Attention`, and suppresses blocking Pre-Flight errors for that row.
+* **`Restore`:** Appears on **`IGNORED`** rows and restores the row's previous action (`NEW+`, `CO+`, etc.). *(Toggling **Row Action** between `Create base item`, `Create change order`, and `Ignore` also updates the grid badge immediately.)*
+* **`Reopen`:** Moves a `RESOLVED` row back into **Needs Attention** **without discarding your edits** (your changes stay intact as `EDITED`).
+* **`Revert`:** Discards all edits on the row, restores the server's original proposal, and returns it to open. *(Also, manually undoing an edit back to the original proposal—like checking and then unchecking **Mark Retainage Released**—automatically clears `EDITED`.)*
+
+---
+
+## Why is `Scheduled Value (Col C)` disabled when `Row Action` is `Upsert percent`?
+
+To prevent accidental Scheduled Value changes, **Row Action** controls whether `Scheduled Value (Col C)` is editable:
+
+* **`Upsert percent` *(default)*:** Updates percentages (and optional flags like **Retainage Release** or **Update DB Description**) without changing `dbo.AIABaseItems.ScheduledValue`.
+* **`Update scheduled value + percent`:** Enables editing **`Scheduled Value (Col C)`** (and preserves the original baseline in `GMSchedValue` automatically). Secondary fields like `New Contr. %`, `New Cons. %`, **Mark Item Complete**, **Retainage Release**, and **Update DB Description** all apply together in the same save.
+
+---
+
+## What is `CARY`? If it wasn't on the G703, why isn't it `NEW+` or `OK`?
+
+`CARY` (*Carry Forward*) is the **opposite** of `NEW+`—it is an **existing, still-incomplete database item that did not appear on the contractor's G703** for this Site Visit:
+
+* **`NEW+` / `CO+`** = On the G703, **not** in StructDB yet.
+* **`CARY`** = Already in StructDB, **not** found on the G703.
+
+It is flagged in **amber** inside **Needs Attention** rather than marked `OK` because both common causes deserve a quick look:
+
+1. **Heavily renamed contractor line:** If the GC renamed an item so drastically that automatic matching didn't recognize it, you'll usually see a matching **`NEW+`** row elsewhere in the grid. Select that `NEW+` row and use **Re-link to DB Item (1:1)** to reconnect them instead of creating a duplicate.
+2. **Internal consultant line (e.g., a `Balancer` or soft-cost row):** Lines you added internally won't appear on the contractor's G703. Leaving `CARY` as-is carries forward last visit's `%` automatically so `prob.aia` stays happy—or you can override its value/percent directly if rebalancing is needed.
+
+*(Items already marked `ItemComplete = 1`—including completed lines retired in an earlier visit with no prior-SV percent row—or at `100% / 100%` are marked `DONE` and never show up as `CARY`.)*
+
+---
+
+## How do I handle `$0.00` section headers (like `AREA A`, `General Construction`, or `006A`)?
+
+Blank-cell divider lines (`C | AREA A | blank`) are excluded automatically. When a contractor prints `$0.00` across **every** money column on a divider line (blank item #, letter-suffixed item # like `006A`/`012A`, or immediately under a section title), the Workbench defaults it to **`IGNORED`**:
+
+* **It stays visible under the `All` tab** (never deleted), so if a real `$0.00` line ever gets caught by mistake, click **`Restore`** in **Row Details**.
+* **It self-corrects when money appears:** In a future pay app, once the contractor enters a non-zero value on that line, it stops being all-zero and surfaces normally as **`NEW+`**.
+* **If a divider slips through as `NEW+`** (for example, a plain numeric `$0.00` label in the middle of a section), click **`Ignore`** right next to **`Resolved`**.
+* **Do not add section headers into `dbo.AIABaseItems`:** Even the legacy `Label/Subtotal` ItemType has no special exemption in `prob.aia`, so storing fake `$0.00` headers creates recurring `RSDivision` and monthly `%` chores.
+
+---
+
+## Should I use `Ignore` or `Refine Directives` to skip unwanted rows?
+
+* **Use the `Ignore` button** for individual lines already visible in the grid (duplicate lines, `$0.00` dividers, stray labels). It is instant and deterministic.
+* **Use `Refine Directives`** for broad PDF-level instructions before/during re-extraction—for example, *"Pages 4–7 are the GC G703; ignore subcontractor backup on pages 8–34."*
+
+---
+
+## Why did an existing Change Order match automatically (or ask me to verify `DRFT`)?
+
+Some legacy Change Orders in StructDB were saved with generic titles like `"Change Order #03"` while the contractor's G703 shows descriptive titles like `"CO #3 Carport Light Fixtures"`. The Workbench runs an **exact-value Change Order match pass** (including `ItemComplete = 1` COs) so those lines connect automatically instead of proposing duplicate `CO+` rows:
+
+* **Exact dollar + matching CO #:** Paired automatically (completed COs become **`DONE` / skipped**, with no gap-creating percent row written for visits where they were already retired).
+* **Unique exact dollar, different CO #** (e.g., DB `"Change Order #02"` vs. G703 `"CO #1 Pond Clean Out"` at `$5,841.00`): Still paired to prevent double-counting, but flagged **`DRFT`** in **Needs Attention** so you verify before clicking **`Resolved`**.
+* **Item Numbering Shift banner:** When DB CO numbers (e.g., `#200–210`) differ from G703 line numbers (`#124–133`), you'll see the teal **Item Numbering Shift Detected** banner—leave it on **`Keep DB Numbers`**.
+
+---
+
+## What if a line's current `%` is lower than last visit's `%` (e.g., `89% → 84%`)?
+
+This is common on GMP budgets when a contractor reallocates dollars or corrects an over-billing with a negative **This Period** draw in the next period (taking a line from `89%` down to `84%`):
+
+* **The Workbench does not flag or block it.** It imports the lower `%` cleanly with no `REGR` badge or pre-flight warning.
+* **Let `prob.aia` notify you after commit:** The database's **AIA Errors** pane flags `Previous ConsultantsEstimate larger than later one` so you still have visibility.
+* **Do not rewrite the previous Site Visit** (`89% → 84%`) just to silence the DB warning—that rewrites published history and hides which period the credit actually occurred in.
+
+---
+
+## Does a green `RESOLVED` badge mean my changes are live in the project's SOV?
+
+**No — live SOV data only changes when you click `Apply N Rows`.** However, your **in-progress draft** (all rows, edits, and `RESOLVED` / `IGNORED` marks) *is* auto-saved to **`dbo.SOVWorkbenchDrafts`** whenever your edits change, so you can close the modal safely, switch computers, or ask a colleague to open the same Project + Site Visit draft to review it with you.
+
+* Check the footer for **`Draft saved to StructDB at <time> (<user>)`** (or click **`Save Draft`** to push immediately).
+* If StructDB ever cannot save your draft, a warning toast appears and closing the modal prompts you before discarding unsaved changes.
